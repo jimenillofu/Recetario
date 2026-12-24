@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Recetario de la familia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Las recetas de la familia, para verlas, cocinarlas y compartirlas.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#8f2114">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/alegreya-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilos.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir a las recetas</a>
+
+<header class="portada" id="portada">
+  <img id="portada-foto" alt="" hidden>
+  <div class="ancho portada-texto">
+    <h1>Recetario de la familia</h1>
+    <p>Lo que se cocina en casa, para que no se pierda.</p>
+    <button class="principal" id="nueva" type="button" hidden>
+      <svg class="ico" aria-hidden="true"><use href="img/iconos.svg#mas"/></svg>Subir una receta
+    </button>
+  </div>
+</header>
+
+<main class="ancho" id="contenido" tabindex="-1">
+  <noscript><p>Para ver las recetas hace falta JavaScript. Actívalo en tu navegador y recarga.</p></noscript>
+
+  <form id="puerta" class="puerta" hidden>
+    <h2>Entrar</h2>
+    <label>Clave de la familia
+      <input id="clave" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+    </label>
+    <p id="puerta-error" class="error" role="alert"></p>
+    <button class="principal" type="submit">Entrar</button>
+  </form>
+
+  <div id="sala" hidden>
+    <p id="aviso-red" class="aviso" role="status" hidden></p>
+    <div id="filtros" hidden>
+      <div class="tipos" id="tipos" role="group" aria-label="Tipo de receta"></div>
+      <div class="busqueda">
+        <label class="con-icono"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#lupa"/></svg>
+          <input id="buscar" type="search" placeholder="Buscar receta o ingrediente" aria-label="Buscar receta o ingrediente"></label>
+        <label class="con-icono"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#quien"/></svg>
+          <select id="quien-filtro" aria-label="De quién es la receta"></select></label>
+      </div>
+    </div>
+    <p id="cuenta" class="cuenta" role="status"></p>
+    <div id="vacio" class="vacio" hidden>
+      <h2>La mesa está puesta</h2>
+      <p>Todavía no hay recetas. Empieza con esa que todos piden en casa: con el nombre y una foto ya sirve.</p>
+    </div>
+    <ul id="lista" class="lista"></ul>
+
+    <div class="pie">
+      <section>
+        <h2>Invitar a la familia</h2>
+        <p>El enlace ya lleva la clave. Envíalo solo a la familia.</p>
+        <div class="fila">
+          <a class="boton principal" id="whatsapp" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#quien"/></svg>Enviar por WhatsApp</a>
+          <button type="button" id="copiar-enlace"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#copia"/></svg>Copiar enlace</button>
+        </div>
+      </section>
+      <section>
+        <h2>Guardar una copia</h2>
+        <p>Todas las recetas, para leer, imprimir o llevar a otro sitio.</p>
+        <div class="fila">
+          <button type="button" id="copia-libro"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#libro"/></svg>Libro con fotos</button>
+          <button type="button" id="copia-tabla"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#tabla"/></svg>Tabla para Excel</button>
+        </div>
+      </section>
+      <section>
+        <h2>Foto de portada</h2>
+        <p>Una foto apaisada queda mejor. La verá toda la familia.</p>
+        <div class="fila">
+          <label class="boton archivo"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#foto"/></svg>Cambiar foto
+            <input type="file" id="portada-archivo" accept="image/*"></label>
+        </div>
+      </section>
+    </div>
+  </div>
+  <p id="cargando" class="cargando" role="status">Abriendo el recetario…</p>
+</main>
+
+<dialog id="ver" aria-labelledby="ver-titulo">
+  <div class="barra"><b id="ver-tipo"></b>
+    <button type="button" id="ver-cerrar"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#x"/></svg>Cerrar</button></div>
+  <article class="dentro">
+    <div class="fotos" id="ver-fotos" tabindex="0" role="group" aria-label="Fotos de la receta"></div>
+    <div><h2 id="ver-titulo"></h2><p id="ver-quien" class="suave"></p></div>
+    <p id="ver-historia" class="historia"></p>
+    <button type="button" id="cocinar" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#llama"/></svg><span>Modo cocina: letra grande y pantalla encendida</span></button>
+    <section id="ver-ing"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#cesta"/></svg>Ingredientes</h3><ul class="ingredientes"></ul></section>
+    <section id="ver-pas"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#gorro"/></svg>Cómo se hace</h3><ol class="pasos"></ol></section>
+    <div class="fila">
+      <button type="button" id="compartir"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#compartir"/></svg>Compartir</button>
+      <button type="button" id="editar"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#lapiz"/></svg>Editar</button>
+      <button type="button" id="borrar"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#cubo"/></svg>Borrar</button>
+    </div>
+    <div id="seguro" class="seguro" hidden>
+      <p><b>¿Borrar esta receta para toda la familia?</b></p>
+      <div class="fila"><button type="button" class="principal" id="borrar-si">Sí, borrar</button><button type="button" id="borrar-no">No, dejarla</button></div>
+    </div>
+    <p id="ver-mensaje" role="status"></p>
+  </article>
+</dialog>
+
+<dialog id="formulario" aria-labelledby="form-titulo">
+  <form id="form" novalidate>
+    <div class="barra"><b id="form-titulo">Nueva receta</b>
+      <button type="button" id="form-cerrar"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#x"/></svg>Cerrar</button></div>
+    <div class="dentro">
+      <p>Basta con el nombre y una foto. Si la receta está escrita a mano, hazle una foto y listo.</p>
+      <label>Nombre de la receta<input id="titulo" maxlength="120" autocomplete="off"></label>
+      <div class="dos">
+        <label>¿De quién es?<input id="quien" maxlength="60" list="nombres" placeholder="Abuela, tía, papá…" autocomplete="off"></label>
+        <label>Tipo<select id="cat"></select></label>
+      </div>
+      <datalist id="nombres"></datalist>
+      <div>
+        <label class="soltar" id="soltar"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#foto"/></svg>Añadir fotos<small>Del plato o del papel, hasta 6</small>
+          <input type="file" id="fotos" accept="image/*" multiple></label>
+        <p id="fotos-estado" role="status"></p>
+        <div id="miniaturas" class="miniaturas"></div>
+      </div>
+      <label>Ingredientes<small>Uno en cada línea</small><textarea id="ing" rows="5" maxlength="6000"></textarea></label>
+      <label>Cómo se hace<small>Un paso en cada línea</small><textarea id="pas" rows="6" maxlength="12000"></textarea></label>
+      <label>Su historia o un truco<small>Si quieres: quién la enseñó, cuándo se hacía…</small><textarea id="hist" rows="3" maxlength="4000"></textarea></label>
+      <p id="form-error" class="error" role="alert"></p>
+      <button class="principal grande" id="guardar" type="submit"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#ok"/></svg><span>Guardar receta</span></button>
+    </div>
+  </form>
+</dialog>
+
+<p id="nota" class="nota" role="status" hidden></p>
+</body>
+</html>

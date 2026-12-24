@@ -1,0 +1,8 @@
+node_modules/
+publicar/
+test-results/
+playwright-report/
+.clasp.json
+.clasprc.json
+.env*
+.DS_Store

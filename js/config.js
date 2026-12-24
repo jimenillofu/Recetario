@@ -1,0 +1,16 @@
+/** Dirección del servicio de Google que guarda las recetas. No es secreta: sin la clave no devuelve nada. */
+export const SERVICIO = 'https://script.google.com/macros/s/AKfycbxQZpd5dE_s8b2Pga9KpuYhM9Mj9mBURte-pPCQAEPGCp1yduMtYMFXhNuJeIbZ8nhz/exec';
+
+/** Tipos de receta y el icono de cada uno (img/iconos.svg). */
+export const TIPOS = {
+  'Platos de cuchara': 'tipo-cuchara',
+  'Carne y pescado': 'tipo-carne',
+  'Verduras y huerta': 'tipo-verdura',
+  'Dulces y postres': 'tipo-dulce',
+  'Salsas y conservas': 'tipo-salsa',
+  'Pan y masas': 'tipo-pan',
+  'Bebidas': 'tipo-bebida',
+  'Otras': 'tipo-otra',
+};
+
+export const MAX_FOTOS = 6;

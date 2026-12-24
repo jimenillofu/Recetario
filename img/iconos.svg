@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="foto" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+<symbol id="lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+<symbol id="quien" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-7 8-7s8 2 8 7"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="copia" viewBox="0 0 24 24"><path d="M9 8h11v13H9zM15 8V3H4v13h5"/></symbol>
+<symbol id="lapiz" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></symbol>
+<symbol id="cubo" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+<symbol id="libro" viewBox="0 0 24 24"><path d="M12 6q-4-3-9-2v14q5-1 9 2 4-3 9-2V4q-5-1-9 2zM12 6v14"/></symbol>
+<symbol id="tabla" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14.500h18M9 9v11"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></symbol>
+<symbol id="cesta" viewBox="0 0 24 24"><path d="M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6M9 14v3M15 14v3"/></symbol>
+<symbol id="gorro" viewBox="0 0 24 24"><path d="M7 14c-6-1-4-9 1-8 1-4 7-4 8 0 5-1 7 7 1 8v6H7zM7 17h10"/></symbol>
+<symbol id="tipo-todas" viewBox="0 0 48 48"><path fill="#b02a18" d="M4 10q12-4 20 2 8-6 20-2v29q-12-4-20 2-8-6-20-2z"/><path fill="#fff4de" d="M8 13q9-2 14 2v20q-6-3-14-2zM40 13q-9-2-14 2v20q6-3 14-2z"/><path stroke="#d9962f" stroke-width="2" d="M11 19q5-1 8 1M11 25q5-1 8 1M37 19q-5-1-8 1M37 25q-5-1-8 1" fill="none"/></symbol>
+<symbol id="tipo-cuchara" viewBox="0 0 48 48"><path fill="#b9572a" d="M5 22h38c0 13-6 19-12 19H17C11 41 5 35 5 22z"/><path fill="#97401c" d="M33 22h10c0 13-6 19-12 19h-5q7-6 7-19z"/><ellipse cx="24" cy="22" rx="19" ry="5" fill="#d9793f"/><ellipse cx="24" cy="22" rx="15.5" ry="3.4" fill="#b02a18"/><path fill="#f3c65f" d="M16 22l4-2 3 1-3 2zM26 22l4-1 3 1-4 2z"/><path d="M19 14q-3-3 0-6M29 14q3-3 0-6" stroke="#d9962f" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="tipo-carne" viewBox="0 0 48 48"><path d="M12 12v13a12 12 0 0024 0V12" fill="none" stroke="#a82314" stroke-width="10" stroke-linecap="round"/><path d="M10 14v11a14 14 0 004 9" fill="none" stroke="#dd6a4a" stroke-width="2.4" stroke-linecap="round"/><path d="M12 6Q24-1 36 6" fill="none" stroke="#c9963f" stroke-width="2.2"/><path d="M14 20h2M12 27l2-1M20 35l1-2M28 34l1 2M34 26l2 1M33 18h2" stroke="#f6c9a8" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="tipo-verdura" viewBox="0 0 48 48"><path fill="#6f8b3a" d="M24 25l-5-4 1-4-5-2 2-4-4-5 8 1 3-4 3 4 8-1-4 5 2 4-5 2 1 4zM17 27l-6-2-1-4-5 0 1-5-3-4 8 3 5 7zM31 27l6-2 1-4 5 0-1-5 3-4-8 3-5 7z"/><path fill="#dfe6b4" d="M22 12h4l2 32h-8zM9 18q7 8 8 26h5Q21 26 9 18zM39 18q-7 8-8 26h-5q1-18 13-26z"/><path fill="#c9963f" d="M15 34h18v4H15z"/></symbol>
+<symbol id="tipo-dulce" viewBox="0 0 48 48"><ellipse cx="24" cy="39" rx="20" ry="4" fill="#d8b48a"/><path fill="#f0b545" d="M14 15h20l5 22q-15 5-30 0z"/><path fill="#8c3d14" d="M14 15q10-5 20 0l2 8q-3 5-5 0-3-2-5 3-3 4-5-1-3-4-5 1-3 2-4-3z"/><path stroke="#c97b45" stroke-width="2" stroke-linecap="round" d="M19 16q5-2 9-1" fill="none"/></symbol>
+<symbol id="tipo-salsa" viewBox="0 0 48 48"><path fill="#b02a18" d="M9 12h30v31H9z"/><path fill="#8c1d10" d="M33 12h6v31h-6z"/><path fill="#d9962f" d="M7 7h34v7H7zM9 39h30v4H9z"/><path fill="#fff0d2" d="M13 18h20v17H13z"/><path fill="#c62a14" d="M17 23q9-3 13 2 0 5-5 8-1-5-8-5z"/><path d="M18 24q-1-3 2-4" stroke="#5f7d2b" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="tipo-pan" viewBox="0 0 48 48"><path fill="#c07a30" d="M4 30c0-12 9-18 20-18s20 6 20 18c0 6-6 9-20 9S4 36 4 30z"/><path fill="#e0a552" d="M7 27c1-9 8-13 17-13s15 4 17 11c-8-4-26-4-34 2z"/><path d="M15 18l4 9M24 16l2 10M33 18l-1 9" stroke="#fff0d2" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="tipo-bebida" viewBox="0 0 48 48"><path fill="#ecd9c4" d="M13 4h22q4 23-9 26v11h8v3H14v-3h8V30Q9 27 13 4z"/><path fill="#7a1236" d="M14.500 14h19q0 12-9.500 13-9.500-1-9.500-13z"/><path fill="#a3244f" d="M14.500 14h19v2.500h-19z"/></symbol>
+<symbol id="tipo-otra" viewBox="0 0 48 48"><path fill="#b0712f" d="M11 6h26q8 18 0 36H11Q3 24 11 6z"/><path fill="#8d551d" d="M30 6h7q8 18 0 36h-7q6-18 0-36z"/><path stroke="#8d551d" stroke-width="1.6" d="M18 6q-4 18 0 36M24 6v36" fill="none"/><path fill="#5b4238" d="M9 11h30l1 4H8zM8 33h32l-1 4H9z"/><circle cx="21" cy="24" r="3" fill="#7a1236"/></symbol>
+<symbol id="compartir" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.700 10.700l6.600-4.200M8.700 13.300l6.600 4.200"/></symbol>
+<symbol id="llama" viewBox="0 0 24 24"><path d="M12 21c-4 0-7-3-7-7 0-3 2-5 3-7 1 1 1.500 2 1.500 3C11 8 12 5 11 2c4 2 8 6 8 11 0 5-3 8-7 8z"/></symbol>
+</svg>

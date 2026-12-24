@@ -1,0 +1,29 @@
+/* Permite abrir el recetario sin conexión.
+   Primero la red, para que cada cambio publicado se vea enseguida; si falla, la copia guardada. */
+const DEPOSITO = 'recetario-pagina';
+const PAGINA = [
+  './', 'css/estilos.css', 'manifest.webmanifest', 'img/iconos.svg', 'img/icono.svg',
+  'fonts/alegreya-sans-latin-400-normal.woff2', 'fonts/alegreya-sans-latin-700-normal.woff2', 'fonts/alegreya-sans-latin-800-normal.woff2',
+  ...['app', 'api', 'config', 'copia', 'dom', 'estado', 'formulario', 'fotos', 'lista', 'receta', 'texto'].map((m) => `js/${m}.js`),
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(DEPOSITO).then((c) => c.addAll(PAGINA)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', (e) => {
+  const { request } = e;
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const deposito = await caches.open(DEPOSITO);
+    try {
+      const r = await fetch(request);
+      if (r.ok) e.waitUntil(deposito.put(request, r.clone()));
+      return r;
+    } catch {
+      return (await deposito.match(request, { ignoreSearch: true })) ?? Response.error();
+    }
+  })());
+});

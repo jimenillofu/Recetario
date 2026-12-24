@@ -1,0 +1,23 @@
+{
+  "name": "recetario",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Recetario de la familia: página estática con los datos en Google Sheets y Drive",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node tests/servidor.js 8080",
+    "lint": "eslint .",
+    "test": "node --test tests/unidad.test.js",
+    "test:navegador": "playwright test",
+    "check": "npm run lint && npm test && npm run test:navegador"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.63.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
+  }
+}

@@ -1,0 +1,52 @@
+# Recetario de la familia
+
+Página para que toda la familia suba, busque y cocine las recetas de casa.
+
+**Página:** https://jimenillofu.github.io/recetario/ (pide la clave familiar)
+
+## Cómo funciona
+
+| Parte | Dónde está | Qué hace |
+|---|---|---|
+| Página | Este repositorio, publicada con GitHub Pages | Lo que se ve. No contiene recetas, fotos ni claves |
+| Servicio | `google/Code.js`, en Google Apps Script | Comprueba la clave y lee o guarda los datos |
+| Datos | Hoja de cálculo y carpeta de Drive del dueño | Recetas, fotos y clave |
+
+> **Este repositorio es público.** No subas nunca la clave, recetas privadas ni fotos familiares.
+
+## Cambiar la página
+
+Cada cambio en `main` pasa las pruebas y se publica solo en unos minutos (pestaña **Actions**). Si las pruebas fallan, no se publica. Para volver atrás, revierte el commit.
+
+- Textos y estructura: `index.html`
+- Colores, letra y tamaños: `css/estilos.css` (los colores están arriba, en `:root`)
+- Tipos de receta: `js/config.js`
+- Iconos: `img/iconos.svg`
+
+No hay compilación: son HTML, CSS y módulos de JavaScript tal cual.
+
+## Cambiar el servicio de Google
+
+Hace falta pocas veces, y no se publica solo:
+
+1. Copia `google/Code.js` en el proyecto de https://script.google.com y guarda.
+2. **Implementar > Gestionar implementaciones > Editar > Nueva versión > Implementar**. Así la dirección no cambia.
+
+La clave se cambia en la hoja, pestaña **Clave**, casilla B1.
+
+## Desarrollo
+
+Con Node 22 o posterior:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run dev      # abre http://localhost:8080
+npm run check    # estilo del código, pruebas unitarias y de navegador
+```
+
+Las pruebas ejecutan `google/Code.js` sobre un Google simulado en memoria (`tests/google-falso.js`), así que no tocan los datos reales. `npm run dev`, en cambio, habla con el servicio real.
+
+## Créditos
+
+Letra [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), con licencia OFL (`fonts/LICENSE.txt`).
