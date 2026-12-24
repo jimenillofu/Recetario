@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir publicar
           cp -r index.html manifest.webmanifest sw.js css js img fonts publicar/
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: publicar
