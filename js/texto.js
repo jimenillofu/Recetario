@@ -5,6 +5,17 @@ export const lineas = (texto) => String(texto ?? '').split('\n').map((x) => x.tr
 /** Quita la numeración que la gente escribe a mano: "1. Cocer" → "Cocer". */
 export const sinNumero = (paso) => paso.replace(/^\d+\s*[.)-]+\s+/, '');
 
+/** Añade una frase dictada a lo que ya había, en la misma línea o en otra. */
+export function unirDictado(antes, frase, porLineas) {
+  const limpia = frase.replace(/\s+/g, ' ').trim();
+  if (!limpia) return antes;
+  const previo = antes.trimEnd();
+  const mayuscula = limpia[0].toUpperCase() + limpia.slice(1);
+  if (!previo) return mayuscula;
+  if (porLineas) return `${previo}\n${mayuscula}`;
+  return `${previo} ${/[.!?…]$/.test(previo) ? mayuscula : limpia}`;
+}
+
 /** Minúsculas y sin acentos, para buscar. */
 export const llano = (texto) => String(texto ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 

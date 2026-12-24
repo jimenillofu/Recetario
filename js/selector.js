@@ -65,6 +65,7 @@ export function crearSelector(caja, { max, alOcupar = () => {} }) {
         if (mio !== turno) return;
         fotos.push(foto);
         pintar();
+        miniaturas.lastElementChild.scrollIntoView({ block: 'nearest' });
       } catch {
         fallo = 'No se pudo subir la foto. Revisa la conexión y prueba otra vez.';
       }

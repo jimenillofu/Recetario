@@ -1,6 +1,7 @@
 /** Comentarios de una receta: leer, escribir (con fotos) y borrar. */
 import * as api from './api.js';
 import { MAX_FOTOS_COMENTARIO } from './config.js';
+import { pararDictado, ponerDictado } from './dictado.js';
 import { $, crear } from './dom.js';
 import { estado, recordar } from './estado.js';
 import { imagen } from './fotos.js';
@@ -72,6 +73,7 @@ function escribir(si) {
 }
 
 function vaciar() {
+  pararDictado();
   nuevoId = null;
   $('com-texto').value = '';
   $('com-error').textContent = '';
@@ -92,6 +94,7 @@ export function abrirComentarios(r) {
 async function enviar(evento) {
   evento.preventDefault();
   if ($('com-enviar').disabled) return;
+  pararDictado();
   const { id } = receta;
   const texto = $('com-texto').value.trim();
   const { fotos } = selector;
@@ -130,6 +133,7 @@ export function iniciarComentarios({ cambiado }) {
     max: MAX_FOTOS_COMENTARIO,
     alOcupar: (si) => { $('com-enviar').disabled = si; },
   });
+  ponerDictado($('com-texto'), { texto: 'Dictar el comentario', ayuda: 'Te escucho.' });
   $('com-nuevo').addEventListener('click', () => {
     if (!$('com-quien').value) $('com-quien').value = estado.yo;
     $('com-estado').textContent = '';

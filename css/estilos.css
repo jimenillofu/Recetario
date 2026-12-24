@@ -136,6 +136,14 @@ dialog::backdrop { background: #2b0b08b8; }
 .miniaturas img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--crema); }
 .miniaturas button { width: 100%; margin-top: 6px; }
 
+/* Dictado */
+.dictable { display: grid; gap: 8px; justify-items: start; }
+.dictable label { width: 100%; }
+.dictable p:empty { display: none; }
+.dictar .ico { color: var(--pimenton); }
+.escuchando, .escuchando:hover { background: var(--pimenton); border-color: var(--pimenton); color: #fff; }
+.escuchando .ico { color: #fff; }
+
 /* Comentarios */
 .comentarios { padding-top: 24px; border-top: 3px solid var(--ocre); }
 #com-lista { list-style: none; }
@@ -167,6 +175,8 @@ dialog::backdrop { background: #2b0b08b8; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .portada img, .marco img { animation: aparecer .4s ease-out; }
+  .escuchando .ico { animation: latir 1.2s ease-in-out infinite; }
+  @keyframes latir { 50% { opacity: .35; } }
   @keyframes aparecer { from { opacity: 0; } }
 }
 @media print {

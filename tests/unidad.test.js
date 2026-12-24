@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { comoTabla, comoTexto, escapar, filtrar, lineas, nombres, sinNumero } from '../js/texto.js';
+import { comoTabla, comoTexto, escapar, filtrar, lineas, nombres, sinNumero, unirDictado } from '../js/texto.js';
 import { crearGoogle } from './google-falso.js';
 
 const receta = (x = {}) => ({ id: 'r1234567', titulo: 'Patatas a la riojana', quien: 'Abuela', cat: 'Platos de cuchara', ing: 'Patatas\nChorizo', pas: '1. Cascar\n2) Cocer', hist: '', fotos: [], creada: '2026-12-24', ...x });
@@ -113,4 +113,12 @@ test('comentarios: enviar, reintentar, borrar y separar por receta', () => {
   g.pedir('borrarComentario', { id: c.id });
   assert.deepEqual(de('r1234567'), []);
   assert.equal(g.pestana('Comentarios').length, 2); // sigue en la hoja
+});
+
+test('dictado: una línea por pausa o todo seguido', () => {
+  assert.equal(unirDictado('', ' cuatro patatas', true), 'Cuatro patatas');
+  assert.equal(unirDictado('Cuatro patatas\n', 'un chorizo', true), 'Cuatro patatas\nUn chorizo');
+  assert.equal(unirDictado('La hacía', 'mi abuela', false), 'La hacía mi abuela');
+  assert.equal(unirDictado('Muy rica.', 'repetimos', false), 'Muy rica. Repetimos');
+  assert.equal(unirDictado('Sal', '  ', true), 'Sal');
 });

@@ -171,3 +171,70 @@ test('con el servicio antiguo no se ofrecen comentarios', async ({ page, context
   await subir(page, 'Caparrones');
   await expect(page.locator('#ver-com')).toBeHidden();
 });
+
+/** Reconocedor de mentira: cada escucha oye la siguiente frase y, cuando no quedan, silencio. */
+const conVoz = (page, frases, error) => page.addInitScript(([f, err]) => {
+  window.escuchas = 0;
+  window.SpeechRecognition = class {
+    start() {
+      window.escuchas++;
+      this.reloj = setTimeout(() => {
+        if (err) this.onerror({ error: err });
+        const frase = f.shift();
+        if (frase) for (const t of [frase.split(' ')[0], frase]) this.onresult({ results: [[{ transcript: t }]] });
+        this.reloj = setTimeout(() => this.onend(), 60);
+      }, 60);
+    }
+    abort() { clearTimeout(this.reloj); }
+  };
+}, [frases, error]);
+
+test('dictar ingredientes, uno por línea', async ({ page }) => {
+  await conVoz(page, ['cuatro patatas', 'un chorizo']);
+  await invitar(page);
+  await page.getByRole('button', { name: 'Subir una receta' }).click();
+  await page.getByLabel('Nombre de la receta').fill('Dictada');
+  await page.getByRole('button', { name: 'Dictar los ingredientes' }).click();
+  await expect(page.getByRole('button', { name: 'Parar de dictar' })).toBeVisible();
+  await page.getByRole('button', { name: 'Parar de dictar' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/dictado-${page.viewportSize().width}.png` });
+  await expect(page.getByLabel('Ingredientes')).toHaveValue('Cuatro patatas\nUn chorizo');
+  await expect(page.getByText('He dejado de escuchar')).toBeVisible(); // silencio
+  await expect(page.getByRole('button', { name: 'Dictar los ingredientes' })).toBeVisible();
+  const n = await page.evaluate(() => window.escuchas);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.escuchas)).toBe(n); // ya no escucha
+  await page.getByRole('button', { name: 'Guardar receta' }).click();
+  await expect(page.getByText('Receta guardada.')).toBeVisible();
+});
+
+test('dictar sin permiso explica qué hacer', async ({ page }) => {
+  await conVoz(page, [], 'not-allowed');
+  await invitar(page);
+  await page.getByRole('button', { name: 'Subir una receta' }).click();
+  await page.getByRole('button', { name: 'Dictar los pasos' }).click();
+  await expect(page.getByText('no tiene permiso para usar el micrófono')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Dictar los pasos' })).toBeVisible();
+});
+
+test('sin reconocimiento de voz no hay botones de dictado', async ({ page }) => {
+  await page.addInitScript(() => { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; });
+  await invitar(page);
+  await page.getByRole('button', { name: 'Subir una receta' }).click();
+  await expect(page.getByRole('button', { name: /Dictar/ })).toHaveCount(0);
+});
+
+test('al guardar deja de escuchar y conserva lo dictado', async ({ page }) => {
+  await conVoz(page, Array(200).fill('una hoja de laurel'));
+  await invitar(page);
+  await page.getByRole('button', { name: 'Subir una receta' }).click();
+  await page.getByLabel('Nombre de la receta').fill('Dictada');
+  await page.getByRole('button', { name: 'Dictar los ingredientes' }).click();
+  await expect(page.getByLabel('Ingredientes')).toHaveValue(/Una hoja de laurel/);
+  await page.getByRole('button', { name: 'Guardar receta' }).click();
+  await expect(page.getByText('Receta guardada.')).toBeVisible();
+  await expect(page.locator('#ver-ing li').first()).toContainText('laurel');
+  const n = await page.evaluate(() => window.escuchas);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.escuchas)).toBe(n);
+});

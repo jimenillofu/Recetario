@@ -3,6 +3,7 @@ import * as api from './api.js';
 import { MAX_FOTOS, TIPOS } from './config.js';
 import { estado, recordar } from './estado.js';
 import { fechaLocal, idNuevo } from './texto.js';
+import { pararDictado, ponerDictado } from './dictado.js';
 import { $, crear } from './dom.js';
 import { pintar, quitarFiltros } from './lista.js';
 import { crearSelector } from './selector.js';
@@ -37,6 +38,7 @@ function ocupar(si) {
 async function enviar(evento) {
   evento.preventDefault();
   if (ocupado) return;
+  pararDictado();
   const campos = leer();
   const { fotos } = selector;
   const falta = !campos.titulo ? 'Falta el nombre de la receta.'
@@ -81,6 +83,9 @@ async function enviar(evento) {
 export function iniciarFormulario({ guardada }) {
   alGuardar = guardada;
   $('cat').append(...Object.keys(TIPOS).map((t) => crear('option', { value: t, textContent: t })));
+  ponerDictado($('ing'), { texto: 'Dictar los ingredientes', ayuda: 'Te escucho. Di un ingrediente, haz una pausa y di el siguiente.', porLineas: true });
+  ponerDictado($('pas'), { texto: 'Dictar los pasos', ayuda: 'Te escucho. Di un paso, haz una pausa y di el siguiente.', porLineas: true });
+  ponerDictado($('hist'), { texto: 'Dictar la historia', ayuda: 'Te escucho. Cuéntala con calma.' });
   $('nueva').addEventListener('click', () => abrirFormulario());
   selector = crearSelector($('fotos'), { max: MAX_FOTOS, alOcupar: ocupar });
   $('form').addEventListener('submit', enviar);
