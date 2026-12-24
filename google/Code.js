@@ -6,7 +6,7 @@
  * Las funciones que terminan en "_" no se pueden llamar desde fuera.
  */
 
-const PAGINA = 'https://jimenillofu.github.io/recetario/';
+const PAGINA = 'https://jimenillofu.github.io/Recetario/';
 const COLUMNAS = ['Receta', 'De quién', 'Tipo', 'Ingredientes', 'Cómo se hace', 'Historia o truco', 'Fecha', 'Fotos', 'Fotos (no tocar)', 'Código (no tocar)'];
 const ANCHOS = [220, 130, 150, 300, 420, 260, 100, 200, 90, 90];
 const COL = { titulo: 0, quien: 1, cat: 2, ing: 3, pas: 4, hist: 5, creada: 6, enlaces: 7, fotos: 8, id: 9 };

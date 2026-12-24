@@ -2,7 +2,7 @@
 
 Página para que toda la familia suba, busque y cocine las recetas de casa.
 
-**Página:** https://jimenillofu.github.io/recetario/ (pide la clave familiar)
+**Página:** https://jimenillofu.github.io/Recetario/ (pide la clave familiar)
 
 ## Cómo funciona
 
