@@ -4,7 +4,7 @@ const DEPOSITO = 'recetario-pagina';
 const PAGINA = [
   './', 'css/estilos.css', 'manifest.webmanifest', 'img/iconos.svg', 'img/icono.svg',
   'fonts/alegreya-sans-latin-400-normal.woff2', 'fonts/alegreya-sans-latin-700-normal.woff2', 'fonts/alegreya-sans-latin-800-normal.woff2',
-  ...['app', 'api', 'comentarios', 'config', 'copia', 'dictado', 'dom', 'estado', 'formulario', 'fotos', 'lista', 'receta', 'selector', 'texto'].map((m) => `js/${m}.js`),
+  ...['app', 'api', 'comentarios', 'config', 'copia', 'dictado', 'dom', 'estado', 'formulario', 'fotos', 'lista', 'receta', 'selector', 'teclado', 'texto'].map((m) => `js/${m}.js`),
 ];
 
 self.addEventListener('install', (e) => {

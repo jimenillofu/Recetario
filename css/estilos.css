@@ -52,7 +52,8 @@ button:disabled { opacity: .55; cursor: default; }
 .fila { display: flex; flex-wrap: wrap; gap: 10px; }
 label { display: block; font-weight: 700; }
 input:not([type="checkbox"], [type="file"]), select, textarea { display: block; width: 100%; min-height: 50px; margin-top: 5px; padding: 10px 12px; border: 1.5px solid #b99b84; border-radius: 10px; background: var(--fondo); font-weight: 400; }
-textarea { resize: vertical; line-height: 1.45; }
+/* Crecen con el texto: sin desplazamiento dentro del recuadro, el dedo mueve siempre la página. */
+textarea { resize: vertical; line-height: 1.45; field-sizing: content; min-height: 7.5rem; }
 .archivo { position: relative; }
 .archivo input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .archivo:has(:disabled) { opacity: .55; }
@@ -135,6 +136,14 @@ dialog::backdrop { background: #2b0b08b8; }
 .miniaturas { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 10px; }
 .miniaturas img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--crema); }
 .miniaturas button { width: 100%; margin-top: 6px; }
+
+/* Guardar, siempre a la vista; mientras se escribe, su sitio lo ocupa el botón de cerrar el teclado. */
+.barra-guardar { position: sticky; bottom: 0; display: grid; gap: 8px; margin: 0 -20px -36px; padding: 12px 20px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); background: var(--fondo); }
+.escribiendo .barra-guardar { position: static; }
+#listo { position: fixed; inset: auto 16px 12px; z-index: 5; min-height: 54px; }
+.escribiendo .dentro { padding-bottom: 90px; }
+.escribiendo .barra-guardar { margin-bottom: 0; }
+dialog { scroll-padding-block: 80px; }
 
 /* Dictado */
 .dictable { display: grid; gap: 8px; justify-items: start; }

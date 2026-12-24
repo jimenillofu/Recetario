@@ -61,7 +61,7 @@ test('subir con foto, buscar, editar, cocinar y borrar', async ({ page }) => {
   await page.getByLabel('Nombre de la receta').fill('Patatas');
   await page.getByRole('button', { name: 'Guardar receta' }).click();
   await expect(page.getByRole('heading', { name: 'Patatas', level: 2 })).toBeVisible();
-  await page.getByRole('button', { name: 'Cerrar' }).click();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
 
   await page.getByLabel('Buscar receta').fill('chorizo');
   await expect(page.getByText('1 receta', { exact: true })).toBeVisible();
@@ -82,7 +82,7 @@ test('una receta a medias no se pierde al cerrar', async ({ page }) => {
   await invitar(page);
   await page.getByRole('button', { name: 'Subir una receta' }).click();
   await page.getByLabel('Nombre de la receta').fill('A medias');
-  await page.getByRole('button', { name: 'Cerrar' }).click();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await page.getByRole('button', { name: 'Subir una receta' }).click();
   await expect(page.getByLabel('Nombre de la receta')).toHaveValue('A medias');
 });
@@ -90,7 +90,7 @@ test('una receta a medias no se pierde al cerrar', async ({ page }) => {
 test('portada y copias', async ({ page }) => {
   await invitar(page);
   await subir(page, 'Caparrones', true);
-  await page.getByRole('button', { name: 'Cerrar' }).click();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await page.getByLabel('Cambiar foto').setInputFiles(FOTO);
   await expect(page.locator('#portada')).toHaveClass(/con-foto/);
   for (const [boton, nombre] of [['Libro con fotos', /\.html$/], ['Tabla para Excel', /\.csv$/]]) {
@@ -104,7 +104,7 @@ test('portada y copias', async ({ page }) => {
 test('sin conexión se ve lo último', async ({ page, context }) => {
   await invitar(page);
   await subir(page, 'Caparrones');
-  await page.getByRole('button', { name: 'Cerrar' }).click();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.unroute('https://script.google.com/**');
   await context.setOffline(true);
@@ -116,7 +116,7 @@ test('sin conexión se ve lo último', async ({ page, context }) => {
 test('nada se sale de la pantalla', async ({ page }) => {
   await invitar(page);
   await subir(page, 'Caparrones con todos sus sacramentos');
-  await page.getByRole('button', { name: 'Cerrar' }).click();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -238,4 +238,37 @@ test('al guardar deja de escuchar y conserva lo dictado', async ({ page }) => {
   const n = await page.evaluate(() => window.escuchas);
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.escuchas)).toBe(n);
+});
+
+test('salir de un campo de texto y llegar a guardar', async ({ page, isMobile }) => {
+  await invitar(page);
+  await page.getByRole('button', { name: 'Subir una receta' }).click();
+  const guardar = page.getByRole('button', { name: 'Guardar receta' });
+  await expect(guardar).toBeInViewport({ ratio: 1 }); // sin bajar
+  await page.getByLabel('Nombre de la receta').fill('Caparrones');
+  await page.getByLabel('Nombre de la receta').press('Enter');
+  await expect(page.getByLabel('Nombre de la receta')).not.toBeFocused();
+  await expect(page.locator('#form-error')).toBeEmpty(); // Intro no intenta guardar
+  const listo = page.getByRole('button', { name: 'Listo, cerrar teclado' });
+  if (!isMobile) return expect(listo).toBeHidden();
+
+  const ing = page.getByLabel('Ingredientes');
+  await ing.tap();
+  await ing.fill(Array(30).fill('Una línea').join('\n'));
+  expect(await ing.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThan(3); // no atrapa el dedo
+  await expect(listo).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: 'test-results/escribiendo.png' });
+  await listo.tap();
+  await expect(ing).not.toBeFocused();
+  await expect(listo).toBeHidden();
+  await expect(guardar).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: 'test-results/terminado.png' });
+
+  await page.getByLabel('Cómo se hace').tap();
+  await page.getByText('Un paso en cada línea').tap(); // el rótulo no vuelve a abrir el teclado
+  await expect(page.getByLabel('Cómo se hace')).not.toBeFocused();
+  await page.getByText('Un paso en cada línea').tap(); // pero sin nada abierto sí entra en el campo
+  await expect(page.getByLabel('Cómo se hace')).toBeFocused();
+  await guardar.tap(); // guardar a la primera, con el teclado aún abierto
+  await expect(page.getByText('Receta guardada.')).toBeVisible();
 });

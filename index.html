@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Recetario de la familia</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="description" content="Las recetas de la familia, para verlas, cocinarlas y compartirlas.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -118,7 +118,7 @@
       <button type="button" id="com-nuevo">Escribir un comentario</button>
       <form id="com-form" novalidate hidden>
         <label>Tu comentario<textarea id="com-texto" rows="3" maxlength="2000"></textarea></label>
-        <label>Tu nombre<input id="com-quien" maxlength="60" list="nombres" autocomplete="off"></label>
+        <label>Tu nombre<input id="com-quien" enterkeyhint="done" maxlength="60" list="nombres" autocomplete="off"></label>
         <div id="com-fotos" role="group" aria-label="Fotos del comentario"></div>
         <p id="com-error" class="error" role="alert"></p>
         <div class="fila">
@@ -136,9 +136,9 @@
       <button type="button" id="form-cerrar"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#x"/></svg>Cerrar</button></div>
     <div class="dentro">
       <p>Basta con el nombre y una foto. Si la receta está escrita a mano, hazle una foto y listo.</p>
-      <label>Nombre de la receta<input id="titulo" maxlength="120" autocomplete="off"></label>
+      <label>Nombre de la receta<input id="titulo" enterkeyhint="done" maxlength="120" autocomplete="off"></label>
       <div class="dos">
-        <label>¿De quién es?<input id="quien" maxlength="60" list="nombres" placeholder="Abuela, tía, papá…" autocomplete="off"></label>
+        <label>¿De quién es?<input id="quien" enterkeyhint="done" maxlength="60" list="nombres" placeholder="Abuela, tía, papá…" autocomplete="off"></label>
         <label>Tipo<select id="cat"></select></label>
       </div>
       <datalist id="nombres"></datalist>
@@ -149,8 +149,10 @@
       <label>Ingredientes<small>Uno en cada línea</small><textarea id="ing" rows="5" maxlength="6000"></textarea></label>
       <label>Cómo se hace<small>Un paso en cada línea</small><textarea id="pas" rows="6" maxlength="12000"></textarea></label>
       <label>Su historia o un truco<small>Si quieres: quién la enseñó, cuándo se hacía…</small><textarea id="hist" rows="3" maxlength="4000"></textarea></label>
-      <p id="form-error" class="error" role="alert"></p>
-      <button class="principal grande" id="guardar" type="submit"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#ok"/></svg><span>Guardar receta</span></button>
+      <div class="barra-guardar">
+        <p id="form-error" class="error" role="alert"></p>
+        <button class="principal grande" id="guardar" type="submit"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#ok"/></svg><span>Guardar receta</span></button>
+      </div>
     </div>
   </form>
 </dialog>

@@ -6,6 +6,7 @@ import { iniciarLista, pintar } from './lista.js';
 import { abrirReceta, iniciarReceta } from './receta.js';
 import { abrirFormulario, iniciarFormulario } from './formulario.js';
 import { iniciarComentarios } from './comentarios.js';
+import { iniciarTeclado } from './teclado.js';
 import { iniciarCopia } from './copia.js';
 
 const REFRESCO = 30_000;
@@ -106,6 +107,7 @@ async function arrancar() {
   iniciarReceta({ editar: abrirFormulario });
   iniciarFormulario({ guardada: (id) => abrirReceta(id, 'Receta guardada.') });
   iniciarComentarios({ cambiado: pintar });
+  iniciarTeclado();
   iniciarCopia();
   $('puerta').addEventListener('submit', entrar);
   $('portada-archivo').addEventListener('change', cambiarPortada);
