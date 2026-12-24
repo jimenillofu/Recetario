@@ -132,6 +132,8 @@ dialog::backdrop { background: #2b0b08b8; }
 .dentro h3 .ico { width: 1.8rem; height: 1.8rem; color: var(--pimenton); }
 
 /* Receta */
+.columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+.columnas:not(:has(> :not([hidden]))) { display: none; }
 .cabecera h2 { font-size: clamp(2.1rem, 7vw, 2.8rem); }
 .cabecera .de { margin-top: 2px; font-size: 1.25rem; }
 #ver-mensaje:not(:empty) { margin-top: .5rem; padding: .5rem .8rem; border-radius: 8px; background: var(--ocre); }
@@ -155,8 +157,8 @@ dialog::backdrop { background: #2b0b08b8; }
 .pasos { counter-reset: paso; }
 .pasos li { counter-increment: paso; }
 .pasos label::before { content: counter(paso); flex: none; min-width: 1.5rem; color: var(--pimenton); font-weight: 800; }
-:not(.cocinando) > .dentro .pasos label { cursor: auto; }
-:not(.cocinando) > .dentro .pasos input { display: none; }
+#ver:not(.cocinando) .pasos label { cursor: auto; }
+#ver:not(.cocinando) .pasos input { display: none; }
 .historia p { padding: 1rem; border-radius: var(--radio); background: var(--crema); font-size: 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cambiar { padding-top: 1.4rem; border-top: 1px solid var(--linea); }
 .cambiar h3 { font-size: 1.25rem; }
@@ -235,8 +237,8 @@ dialog::backdrop { background: #2b0b08b8; }
 @media (min-width: 1000px) {
   #ver { width: 1040px; }
   .fotos button { aspect-ratio: auto; height: 360px; }
-  .doble { grid-template-columns: 340px minmax(0, 1fr); column-gap: 2.5rem; }
-  .doble > :not(#ver-ing, #ver-pas) { grid-column: 1 / -1; }
+  .columnas.doble { grid-template-columns: 340px minmax(0, 1fr); column-gap: 2.5rem; }
+  /* Acompaña a los pasos; .columnas es su tope, para que no llegue a los comentarios. */
   .doble > #ver-ing { position: sticky; top: 80px; align-self: start; }
   #cocinar { justify-self: start; padding-inline: 2rem; }
 }

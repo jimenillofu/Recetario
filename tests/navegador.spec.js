@@ -392,3 +392,26 @@ test('favoritas y una al azar', async ({ page }) => {
   await page.getByRole('button', { name: '¿Qué hacemos hoy?' }).click();
   await expect(page.getByText('¿Y si hoy hacemos esta?')).toBeVisible();
 });
+
+test('los ingredientes nunca tapan lo que viene detrás', async ({ page }) => {
+  await invitar(page);
+  await page.getByRole('button', { name: 'Subir una receta' }).click();
+  await page.getByLabel('Nombre de la receta').fill('Alubias');
+  await page.getByLabel('Ingredientes').fill(Array(9).fill('Puerro').join('\n'));
+  await page.getByLabel('Cómo se hace').fill(Array(12).fill('Que hiervan suave y tapaditas, sin prisa y revolviendo despacio').join('\n'));
+  await page.getByRole('button', { name: 'Guardar receta' }).click();
+  await expect(page.getByText('Receta guardada.')).toBeVisible();
+  const solape = await page.evaluate(async () => {
+    const ver = document.getElementById('ver');
+    let peor = -Infinity;
+    for (let y = 0; y <= ver.scrollHeight; y += 60) {
+      ver.scrollTop = y;
+      await new Promise(requestAnimationFrame);
+      const fin = document.getElementById('ver-ing').getBoundingClientRect().bottom;
+      peor = Math.max(peor, fin - document.getElementById('ver-com').getBoundingClientRect().top);
+    }
+    return peor;
+  });
+  expect(solape).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: `test-results/final-${page.viewportSize().width}.png` });
+});

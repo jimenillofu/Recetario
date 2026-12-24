@@ -72,7 +72,7 @@ export function abrirReceta(id, mensaje = '') {
   const pasos = lineas(r.pas);
   $('ver-pas').hidden = $('ir-pas').hidden = !pasos.length;
   $('ver-pas').querySelector('ol').replaceChildren(...pasos.map((x) => tarea(sinNumero(x))));
-  $('ver-articulo').classList.toggle('doble', Boolean(ing.length && pasos.length));
+  $('ver-columnas').classList.toggle('doble', Boolean(ing.length && pasos.length));
   $('cocinar').hidden = !ing.length && !pasos.length;
   pintarFavorita();
 
