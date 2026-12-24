@@ -5,7 +5,7 @@
 import * as api from './api.js';
 
 const DEPOSITO = 'recetario-fotos';
-const TANDA = 6;
+const TANDA_MINI = 3; // peticiones cortas y a la vez: Google prepara las fotos de una en una
 const urls = new Map(); // clave → promesa de URL
 let cola = [];
 let reloj = 0;
@@ -39,8 +39,10 @@ async function vaciarCola() {
   reloj = 0;
   const pendientes = cola;
   cola = [];
-  for (let i = 0; i < pendientes.length; i += TANDA) {
-    const grupo = pendientes.slice(i, i + TANDA);
+  const minis = pendientes.filter((p) => p.mini);
+  const grupos = pendientes.filter((p) => !p.mini).map((p) => [p]); // cada foto grande, por su cuenta
+  for (let i = 0; i < minis.length; i += TANDA_MINI) grupos.push(minis.slice(i, i + TANDA_MINI));
+  for (const grupo of grupos) {
     api.verFotos(grupo.map(({ foto, mini }) => ({ foto, mini }))).then(
       (datos) => grupo.forEach((p, j) => (datos[j] ? p.si(aBlob(datos[j].base64, datos[j].tipo)) : p.no(new Error('Sin foto')))),
       (e) => grupo.forEach((p) => p.no(e)),
@@ -75,7 +77,12 @@ const vigia = new IntersectionObserver((entradas) => {
   for (const { isIntersecting, target } of entradas) {
     if (!isIntersecting) continue;
     vigia.unobserve(target);
-    urlDe(target.dataset.foto, target.dataset.mini === '1').then(
+    const { foto, mini } = target.dataset;
+    if (mini !== '1') {
+      // Mientras llega la grande se ve la pequeña, que casi siempre está ya en el dispositivo.
+      urlDe(foto, true).then((u) => { if (!target.src) target.src = u; }, () => {});
+    }
+    urlDe(foto, mini === '1').then(
       (u) => { target.src = u; },
       () => { target.alt = 'No se pudo cargar la foto'; },
     );

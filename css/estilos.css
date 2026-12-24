@@ -184,6 +184,8 @@ dialog { scroll-padding-block: 80px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .portada img, .marco img { animation: aparecer .4s ease-out; }
+  img[data-foto]:not([src]) { animation: esperar 1.4s ease-in-out infinite; }
+  @keyframes esperar { 50% { background: var(--linea); } }
   .escuchando .ico { animation: latir 1.2s ease-in-out infinite; }
   @keyframes latir { 50% { opacity: .35; } }
   @keyframes aparecer { from { opacity: 0; } }

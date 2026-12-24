@@ -272,3 +272,22 @@ test('salir de un campo de texto y llegar a guardar', async ({ page, isMobile })
   await guardar.tap(); // guardar a la primera, con el teclado aún abierto
   await expect(page.getByText('Receta guardada.')).toBeVisible();
 });
+
+test('la foto pequeña se ve mientras llega la grande', async ({ page, context }) => {
+  await invitar(page);
+  await subir(page, 'Caparrones', true);
+  await page.evaluate(() => caches.delete('recetario-fotos')); // como en otro móvil
+  let soltar;
+  const espera = new Promise((si) => { soltar = si; });
+  await context.route('https://script.google.com/**', async (r) => {
+    const { accion, datos } = JSON.parse(r.request().postData());
+    if (accion === 'verFotos' && datos.fotos.some((f) => !f.mini)) await espera;
+    await r.fallback();
+  });
+  await page.reload(); // la receta se vuelve a abrir
+  const foto = page.locator('#ver-fotos img');
+  await expect(foto).toHaveAttribute('src', /^blob:/);
+  const pequena = await foto.getAttribute('src');
+  soltar();
+  await expect(foto).not.toHaveAttribute('src', pequena);
+});
