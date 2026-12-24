@@ -12,6 +12,7 @@ export function crearGoogle() {
   const props = {};
   const archivos = new Map();
   const registro = [];
+  const cache = new Map();
   let hoja;
   let n = 0;
   const nuevoId = () => `archivo_falso_${++n}`;
@@ -94,6 +95,7 @@ export function crearGoogle() {
         getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = v; }, setProperties: (o) => Object.assign(props, o),
       }),
     },
+    CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) ?? null, put: (k, v) => { cache.set(k, v); } }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     Utilities: {
       sleep() {}, getUuid: randomUUID, formatDate: (d) => d.toISOString().slice(0, 10),

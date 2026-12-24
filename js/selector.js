@@ -2,8 +2,10 @@
 import { crear, icono } from './dom.js';
 import { imagen, preparar, subir } from './fotos.js';
 
+const A_LA_VEZ = 3; // subidas simultáneas
+
 /**
- * caja: elemento donde se pinta. alOcupar(si): avisa mientras se suben fotos.
+ * caja: elemento donde se pinta. max(): fotos que caben. alOcupar(si): avisa mientras se suben fotos.
  * Devuelve { fotos, poner(lista), bloquear(si) }.
  */
 export function crearSelector(caja, { max, alOcupar = () => {} }) {
@@ -34,7 +36,7 @@ export function crearSelector(caja, { max, alOcupar = () => {} }) {
       });
       return crear('div', {}, imagen(f, { mini: true, alt: `Foto ${i + 1}` }), quitar);
     }));
-    botones.hidden = fotos.length >= max;
+    botones.hidden = fotos.length >= max();
   }
 
   function bloquear(si) {
@@ -46,31 +48,43 @@ export function crearSelector(caja, { max, alOcupar = () => {} }) {
     const elegidas = [...target.files];
     target.value = '';
     if (!elegidas.length || bloqueado) return;
-    const archivos = elegidas.slice(0, max - fotos.length);
+    const archivos = elegidas.slice(0, max() - fotos.length);
     const mio = turno;
-    let fallo = elegidas.length > archivos.length ? `Caben ${max} fotos como mucho: las demás no se han añadido.` : '';
+    const antes = [...fotos];
+    const nuevas = []; // cada una en su sitio, aunque otra acabe antes
+    let hechas = 0;
+    let siguiente = 0;
+    let fallo = elegidas.length > archivos.length ? `Caben ${max()} fotos como mucho: las demás no se han añadido.` : '';
+    const contar = () => {
+      aviso.textContent = archivos.length > 1 ? `Subiendo fotos: ${hechas} de ${archivos.length}…` : 'Subiendo la foto…';
+    };
+    const trabajador = async () => {
+      while (siguiente < archivos.length && mio === turno) {
+        const i = siguiente++;
+        let lista;
+        try {
+          lista = await preparar(archivos[i]);
+        } catch {
+          fallo = 'Alguna foto no se pudo leer. Prueba con otra en formato JPG o PNG.';
+        }
+        try {
+          if (lista) nuevas[i] = await subir(lista);
+        } catch {
+          fallo = 'Alguna foto no se pudo subir. Revisa la conexión y vuelve a elegirla.';
+        }
+        if (mio !== turno) return;
+        hechas++;
+        contar();
+        fotos = [...antes, ...nuevas.filter(Boolean)];
+        pintar();
+      }
+    };
     bloquear(true);
     alOcupar(true);
-    for (const [i, archivo] of archivos.entries()) {
-      aviso.textContent = archivos.length > 1 ? `Subiendo foto ${i + 1} de ${archivos.length}…` : 'Subiendo la foto…';
-      let lista;
-      try {
-        lista = await preparar(archivo);
-      } catch {
-        fallo = 'Una foto no se pudo leer. Prueba con otra en formato JPG o PNG.';
-        continue;
-      }
-      try {
-        const foto = await subir(lista);
-        if (mio !== turno) return;
-        fotos.push(foto);
-        pintar();
-        miniaturas.lastElementChild.scrollIntoView({ block: 'nearest' });
-      } catch {
-        fallo = 'No se pudo subir la foto. Revisa la conexión y prueba otra vez.';
-      }
-      if (mio !== turno) return;
-    }
+    contar();
+    await Promise.all(Array.from({ length: A_LA_VEZ }, trabajador));
+    if (mio !== turno) return;
+    miniaturas.lastElementChild?.scrollIntoView({ block: 'nearest' });
     aviso.textContent = fallo;
     bloquear(false);
     alOcupar(false);

@@ -130,7 +130,7 @@ async function enviar(evento) {
 export function iniciarComentarios({ cambiado }) {
   alCambiar = cambiado;
   selector = crearSelector($('com-fotos'), {
-    max: MAX_FOTOS_COMENTARIO,
+    max: () => estado.maxFotos || MAX_FOTOS_COMENTARIO,
     alOcupar: (si) => { $('com-enviar').disabled = si; },
   });
   ponerDictado($('com-texto'), { texto: 'Dictar el comentario', ayuda: 'Te escucho.' });

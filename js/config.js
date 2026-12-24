@@ -13,5 +13,6 @@ export const TIPOS = {
   'Otras': 'tipo-otra',
 };
 
+/** Fotos que admite el servicio de Google mientras no diga otra cosa (la versión antigua no lo dice). */
 export const MAX_FOTOS = 6;
 export const MAX_FOTOS_COMENTARIO = 4;

@@ -30,9 +30,9 @@ async function llamar(accion, datos = {}, espera = 60_000) {
 }
 
 export const listar = () => llamar('listar');
-export const guardar = (receta) => llamar('guardar', receta);
+export const guardar = (receta) => llamar('guardar', receta, 180_000);
 export const borrar = (id) => llamar('borrar', { id });
-export const comentar = (comentario) => llamar('comentar', comentario);
+export const comentar = (comentario) => llamar('comentar', comentario, 180_000);
 export const borrarComentario = (id) => llamar('borrarComentario', { id });
 export const verFotos = (fotos) => llamar('verFotos', { fotos });
 export const subirFoto = (grande, mini) => llamar('subirFoto', { grande, mini }, 120_000);

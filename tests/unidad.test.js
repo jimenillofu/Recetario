@@ -122,3 +122,17 @@ test('dictado: una línea por pausa o todo seguido', () => {
   assert.equal(unirDictado('Muy rica.', 'repetimos', false), 'Muy rica. Repetimos');
   assert.equal(unirDictado('Sal', '  ', true), 'Sal');
 });
+
+test('muchas fotos: caben, conservan el orden y solo se comprueban las nuevas', () => {
+  const g = crearGoogle();
+  const fotos = Array.from({ length: 25 }, () => g.pedir('subirFoto', { grande: FOTO, mini: FOTO }).datos);
+  assert.equal(g.pedir('guardar', receta({ fotos })).ok, true);
+  assert.deepEqual(g.pedir('listar').datos.recetas[0].fotos, fotos);
+  assert.ok(g.pedir('listar').datos.maxFotos >= 25);
+  assert.equal(g.pedir('guardar', receta({ fotos: [...fotos].reverse() })).ok, true);
+  assert.deepEqual(g.pedir('listar').datos.recetas[0].fotos, [...fotos].reverse());
+  assert.equal(g.pedir('guardar', receta({ fotos: [...fotos, 'inventada_123.inventada_123'] })).error, 'DATOS');
+  const pide = () => g.pedir('verFotos', { fotos: [{ foto: fotos[0], mini: true }] }).datos;
+  assert.deepEqual(pide(), pide()); // la segunda sale de la memoria de Google
+  assert.equal(g.pedir('verFotos', { fotos: [{ foto: fotos[0], mini: true }] }, 'mala').error, 'CLAVE');
+});

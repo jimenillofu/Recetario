@@ -291,3 +291,13 @@ test('la foto pequeña se ve mientras llega la grande', async ({ page, context }
   soltar();
   await expect(foto).not.toHaveAttribute('src', pequena);
 });
+
+test('diez fotos de una vez', async ({ page }) => {
+  await invitar(page);
+  await page.getByRole('button', { name: 'Subir una receta' }).click();
+  await page.getByLabel('Nombre de la receta').fill('Con muchas fotos');
+  await page.locator('#fotos').getByLabel('Elegir fotos').setInputFiles(Array(10).fill(FOTO));
+  await expect(page.locator('#fotos .miniaturas img')).toHaveCount(10);
+  await page.getByRole('button', { name: 'Guardar receta' }).click();
+  await expect(page.locator('#ver-fotos img')).toHaveCount(10);
+});

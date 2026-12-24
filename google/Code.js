@@ -11,6 +11,8 @@ const COLUMNAS = ['Receta', 'De quién', 'Tipo', 'Ingredientes', 'Cómo se hace'
 const ANCHOS = [220, 130, 150, 300, 420, 260, 100, 200, 90, 90];
 const COL = { titulo: 0, quien: 1, cat: 2, ing: 3, pas: 4, hist: 5, creada: 6, enlaces: 7, fotos: 8, id: 9 };
 const MAX_FOTO = 8e6;
+const MAX_FOTOS = 100; // por receta o comentario: en la práctica, las que se quieran
+const HORAS_CACHE = 6; // lo máximo que permite Google
 const COLUMNAS_COM = ['Fecha', 'Receta', 'Quién', 'Comentario', 'Fotos', 'Borrado', 'Fotos (no tocar)', 'Código receta (no tocar)', 'Código (no tocar)'];
 const ANCHOS_COM = [100, 220, 130, 420, 200, 100, 90, 90, 90];
 const COM = { fecha: 0, titulo: 1, quien: 2, texto: 3, enlaces: 4, borrado: 5, fotos: 6, receta: 7, id: 8 };
@@ -69,6 +71,7 @@ function listar_(c) {
   }
   const comentarios = comentarios_(c);
   return {
+    maxFotos: MAX_FOTOS,
     comentarios: true, // le dice a la página que este servicio ya admite comentarios
     portada: portada_(c),
     recetas: filas.filter((f) => f[COL.titulo].trim()).reverse().map((f) => ({
@@ -84,8 +87,11 @@ function guardar_(c, d) {
   const t = recorta_;
   const titulo = t(d.titulo, 120);
   if (!/^r[a-z0-9]{6,40}$/.test(id) || !titulo) throw fallo_('DATOS');
-  const fotos = (Array.isArray(d.fotos) ? d.fotos : []).slice(0, 6).map(String);
-  fotos.forEach((f) => partes_(f).forEach((x) => archivo_(c, x)));
+  const fotos = (Array.isArray(d.fotos) ? d.fotos : []).slice(0, MAX_FOTOS).map(String);
+  // Las que ya tenía la receta se comprobaron al añadirlas; con muchas fotos se ahorra bastante tiempo.
+  const anterior = filas_(c.ss.getSheetByName('Recetas')).find((f) => f[COL.id] === id);
+  const conocidas = anterior ? fotosDe_(anterior) : [];
+  fotos.filter((f) => !conocidas.includes(f)).forEach((f) => partes_(f).forEach((x) => archivo_(c, x)));
   conCerrojo_(() => {
     const h = c.ss.getSheetByName('Recetas');
     const filas = filas_(h);
@@ -134,7 +140,7 @@ function comentar_(c, d) {
   const id = String(d.id);
   const quien = recorta_(d.quien, 60);
   const texto = recorta_(d.texto, 2000);
-  const fotos = (Array.isArray(d.fotos) ? d.fotos : []).slice(0, 4).map(String);
+  const fotos = (Array.isArray(d.fotos) ? d.fotos : []).slice(0, MAX_FOTOS).map(String);
   if (!/^c[a-z0-9]{6,40}$/.test(id) || (!texto && !fotos.length)) throw fallo_('DATOS');
   fotos.forEach((f) => partes_(f).forEach((x) => archivo_(c, x)));
   conCerrojo_(() => {
@@ -169,15 +175,23 @@ function subirFoto_(c, d) {
   return crear(d.grande, 'foto-' + n + '.jpg') + '.' + crear(d.mini, 'foto-' + n + '-mini.jpg');
 }
 
+/** Las pequeñas quedan unas horas en la memoria de Google, que responde mucho antes que Drive. */
 function verFotos_(c, d) {
+  const cache = CacheService.getScriptCache();
   return (Array.isArray(d.fotos) ? d.fotos : []).slice(0, 12).map((x) => {
     try {
       const p = partes_(x.foto);
+      const guardada = x.mini ? cache.get('mini-' + p[1]) : null;
+      if (guardada) return JSON.parse(guardada);
       const f = archivo_(c, p[x.mini ? 1 : 0]);
       const subida = p[0] !== p[1]; // las enlazadas a mano no tienen versión pequeña propia
       const vale = /^image\/(jpeg|png|webp|gif)$/.test(f.getMimeType()) && f.getSize() < MAX_FOTO;
       const b = subida || (!x.mini && vale) ? f.getBlob() : f.getThumbnail();
-      return b ? { tipo: b.getContentType(), base64: Utilities.base64Encode(b.getBytes()) } : null;
+      if (!b) return null;
+      const foto = { tipo: b.getContentType(), base64: Utilities.base64Encode(b.getBytes()) };
+      const texto = JSON.stringify(foto);
+      if (x.mini && texto.length < 1e5) cache.put('mini-' + p[1], texto, HORAS_CACHE * 3600); // no caben más de 100 KB
+      return foto;
     } catch (err) {
       return null;
     }
@@ -276,7 +290,7 @@ function archivo_(c, id) {
   let f;
   try { f = DriveApp.getFileById(id); } catch (err) { throw fallo_('DATOS'); }
   if (!/^image\//.test(f.getMimeType())) throw fallo_('DATOS');
-  const permitidas = [c.fotos.getId(), casa_(c).getId()];
+  const permitidas = c.permitidas = c.permitidas || [c.fotos.getId(), casa_(c).getId()];
   const p = f.getParents();
   while (p.hasNext()) if (permitidas.includes(p.next().getId())) return f;
   if (filas_(c.ss.getSheetByName('Recetas')).some((r) => enlaces_(r[COL.enlaces]).includes(id))) return f;
@@ -290,7 +304,7 @@ function enlaces_(t) {
 
 function fotosDe_(f) {
   const subidas = f[COL.fotos].split(/\s+/).filter(Boolean);
-  return enlaces_(f[COL.enlaces]).slice(0, 6).map((id) => subidas.find((x) => x.split('.')[0] === id) || id + '.' + id);
+  return enlaces_(f[COL.enlaces]).slice(0, MAX_FOTOS).map((id) => subidas.find((x) => x.split('.')[0] === id) || id + '.' + id);
 }
 
 /** Vale la elegida en la página o una imagen llamada "portada" en la carpeta del recetario. */

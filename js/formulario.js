@@ -87,7 +87,7 @@ export function iniciarFormulario({ guardada }) {
   ponerDictado($('pas'), { texto: 'Dictar los pasos', ayuda: 'Te escucho. Di un paso, haz una pausa y di el siguiente.', porLineas: true });
   ponerDictado($('hist'), { texto: 'Dictar la historia', ayuda: 'Te escucho. Cuéntala con calma.' });
   $('nueva').addEventListener('click', () => abrirFormulario());
-  selector = crearSelector($('fotos'), { max: MAX_FOTOS, alOcupar: ocupar });
+  selector = crearSelector($('fotos'), { max: () => estado.maxFotos || MAX_FOTOS, alOcupar: ocupar });
   $('form').addEventListener('submit', enviar);
   $('form-cerrar').addEventListener('click', () => { if (!ocupado) $('formulario').close(); });
   $('formulario').addEventListener('cancel', (e) => { if (ocupado && e.target === $('formulario')) e.preventDefault(); });

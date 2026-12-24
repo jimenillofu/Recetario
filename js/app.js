@@ -37,8 +37,8 @@ function pintarTodo() {
 async function actualizar() {
   ultima = Date.now();
   try {
-    const { recetas, portada, comentarios = false } = await api.listar();
-    Object.assign(estado, { recetas, portada, comentarios });
+    const { recetas, portada, comentarios = false, maxFotos = 0 } = await api.listar();
+    Object.assign(estado, { recetas, portada, comentarios, maxFotos });
     recordar();
     $('aviso-red').hidden = true;
     pintarTodo();

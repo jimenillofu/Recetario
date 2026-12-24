@@ -12,7 +12,7 @@ export default [
     files: ['google/**/*.js'],
     languageOptions: {
       sourceType: 'script',
-      globals: Object.fromEntries(['console', 'Logger', 'DriveApp', 'SpreadsheetApp', 'PropertiesService', 'LockService', 'Utilities', 'Session', 'ContentService', 'HtmlService'].map((x) => [x, 'readonly'])),
+      globals: Object.fromEntries(['console', 'Logger', 'DriveApp', 'SpreadsheetApp', 'PropertiesService', 'LockService', 'CacheService', 'Utilities', 'Session', 'ContentService', 'HtmlService'].map((x) => [x, 'readonly'])),
     },
     rules: { 'no-unused-vars': ['error', { varsIgnorePattern: '^(instalar|doGet|doPost)$', caughtErrors: 'none' }] },
   },
