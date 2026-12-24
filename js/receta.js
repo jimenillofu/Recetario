@@ -13,6 +13,7 @@ const TIRA_DESDE = 4; // con menos fotos basta con pasar el dedo
 const FOTOS_AL_COMPARTIR = 5;
 let actual = null;
 let pantalla = null; // bloqueo que mantiene la pantalla encendida
+let alturas = {}; // por dónde iba cada lista al cocinar
 let alEditar = () => {};
 
 const ruta = (id) => `${location.pathname}#receta=${id}`;
@@ -72,6 +73,7 @@ export function abrirReceta(id, mensaje = '') {
   const pasos = lineas(r.pas);
   $('ver-pas').hidden = $('ir-pas').hidden = !pasos.length;
   $('ver-pas').querySelector('ol').replaceChildren(...pasos.map((x) => tarea(sinNumero(x))));
+  $('a-pasos').hidden = !pasos.length;
   $('ver-columnas').classList.toggle('doble', Boolean(ing.length && pasos.length));
   $('cocinar').hidden = !ing.length && !pasos.length;
   pintarFavorita();
@@ -95,12 +97,25 @@ async function encender(si) {
   if (!si) pantalla = null;
 }
 
+/** Cocinando se ve una sola lista: ingredientes o pasos. Cada una recuerda por dónde iba. */
+function verLista(cual) {
+  const ver = $('ver');
+  if (ver.dataset.lista) alturas[ver.dataset.lista] = ver.scrollTop;
+  ver.dataset.lista = cual;
+  $('ir-ing').setAttribute('aria-pressed', String(cual === 'ing'));
+  $('ir-pas').setAttribute('aria-pressed', String(cual === 'pas'));
+  ver.scrollTop = alturas[cual] ?? 0;
+}
+
 /** Solo ingredientes y pasos, en grande, para tocar con las manos sucias. */
 function cocinar(si) {
   if ($('ver').classList.contains('cocinando') === si) return;
   $('ver').classList.toggle('cocinando', si);
   $('cocina-barra').hidden = !si;
-  $('ver').scrollTop = 0;
+  delete $('ver').dataset.lista;
+  alturas = {};
+  if (si) verLista($('ver-ing').hidden ? 'pas' : 'ing');
+  else $('ver').scrollTop = 0;
   encender(si);
   if (si) $('cocina-fin').focus({ preventScroll: true });
 }
@@ -156,8 +171,9 @@ export function iniciarReceta({ editar }) {
   $('ver-cerrar').addEventListener('click', cerrar);
   $('cocinar').addEventListener('click', () => cocinar(true));
   $('cocina-fin').addEventListener('click', () => { cocinar(false); $('cocinar').focus(); });
-  $('ir-ing').addEventListener('click', () => $('ver-ing').scrollIntoView());
-  $('ir-pas').addEventListener('click', () => $('ver-pas').scrollIntoView());
+  $('ir-ing').addEventListener('click', () => verLista('ing'));
+  $('ir-pas').addEventListener('click', () => verLista('pas'));
+  $('a-pasos').addEventListener('click', () => { verLista('pas'); $('ir-pas').focus({ preventScroll: true }); });
   $('favorita').addEventListener('click', () => {
     const { id } = actual;
     estado.favoritas = estado.favoritas.includes(id) ? estado.favoritas.filter((x) => x !== id) : [...estado.favoritas, id];

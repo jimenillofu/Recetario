@@ -153,7 +153,7 @@ dialog::backdrop { background: #2b0b08b8; }
 .ingredientes, .pasos { list-style: none; }
 .ingredientes label, .pasos label { display: flex; align-items: start; gap: .75rem; padding: .55rem 0; border-bottom: 1px solid var(--linea); font-weight: 400; font-size: 1.3125rem; line-height: 1.4; cursor: pointer; }
 .ingredientes input, .pasos input { width: 1.5rem; height: 1.5rem; flex: none; margin: .15rem 0; accent-color: var(--vino); }
-.ingredientes label:has(:checked), .cocinando .pasos label:has(:checked) { color: var(--suave); text-decoration: line-through; }
+.ingredientes :checked + span, .cocinando .pasos :checked + span { color: var(--suave); text-decoration: line-through; }
 .pasos { counter-reset: paso; }
 .pasos li { counter-increment: paso; }
 .pasos label::before { content: counter(paso); flex: none; min-width: 1.5rem; color: var(--pimenton); font-weight: 800; }
@@ -165,10 +165,21 @@ dialog::backdrop { background: #2b0b08b8; }
 .seguro { display: grid; gap: 10px; margin-top: 1rem; }
 
 /* Cocinando: solo ingredientes y pasos, en grande */
-.cocinando .no-cocina { display: none; }
+.cocinando .no-cocina, .cocinando[data-lista="pas"] #ver-ing, .cocinando[data-lista="ing"] #ver-pas { display: none; }
+#ver:not(.cocinando) #a-pasos { display: none; }
+#ver.cocinando[open] { display: flex; flex-direction: column; }
+.cocinando .dentro { flex: 1 0 auto; align-content: start; }
+#a-pasos { width: 100%; margin-top: 1.5rem; }
+/* En los pasos se toca el renglón entero: el número pasa a ser un visto. */
+.cocinando .pasos input { position: absolute; opacity: 0; }
+.cocinando .pasos label { position: relative; padding-block: 1rem; }
+.cocinando .pasos label::before { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 2px solid var(--pimenton); border-radius: 50%; font-size: 1.4rem; }
+.cocinando .pasos label:has(:checked)::before { content: "✓" / ""; border-color: var(--vino); background: var(--vino); color: #fff; }
+.cocinando .pasos label:has(:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
 .cocinando .ingredientes label, .cocinando .pasos label { min-height: 4rem; align-items: center; font-size: 1.75rem; line-height: 1.35; }
-.cocinando .ingredientes input, .cocinando .pasos input { width: 2.1rem; height: 2.1rem; }
+.cocinando .ingredientes input { width: 2.1rem; height: 2.1rem; }
 .cocina-barra { position: sticky; bottom: 0; display: flex; gap: .5rem; padding: .6rem .8rem max(.6rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); background: var(--fondo); }
+.cocina-barra button[aria-pressed="true"] { border-color: var(--vino); background: var(--ocre); }
 .cocina-barra button { flex: 1 1 auto; min-height: 3.5rem; padding-inline: .5rem; }
 
 /* Formulario */
@@ -237,9 +248,8 @@ dialog::backdrop { background: #2b0b08b8; }
 @media (min-width: 1000px) {
   #ver { width: 1040px; }
   .fotos button { aspect-ratio: auto; height: 360px; }
-  .columnas.doble { grid-template-columns: 340px minmax(0, 1fr); column-gap: 2.5rem; }
-  /* Acompaña a los pasos; .columnas es su tope, para que no llegue a los comentarios. */
-  .doble > #ver-ing { position: sticky; top: 80px; align-self: start; }
+  #ver.cocinando { width: 760px; }
+  #ver:not(.cocinando) .columnas.doble { grid-template-columns: 340px minmax(0, 1fr); column-gap: 2.5rem; }
   #cocinar { justify-self: start; padding-inline: 2rem; }
 }
 @media (prefers-reduced-motion: no-preference) {

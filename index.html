@@ -113,14 +113,15 @@
       <span id="ver-cuenta" class="contador"></span>
       <div class="tira" id="ver-tira" role="group" aria-label="Todas las fotos"></div>
     </div>
-    <div class="cabecera"><h2 id="ver-titulo"></h2><p id="ver-quien" class="de"></p><p id="ver-mensaje" role="status"></p></div>
+    <div class="cabecera"><h2 id="ver-titulo"></h2><p id="ver-quien" class="de"></p><p id="ver-mensaje" class="no-cocina" role="status"></p></div>
     <div class="fila no-cocina">
       <button type="button" id="favorita" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#corazon"/></svg>Favorita</button>
       <button type="button" id="compartir"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#compartir"/></svg>Compartir</button>
     </div>
     <button type="button" id="cocinar" class="principal grande no-cocina"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#llama"/></svg>Empezar a cocinar</button>
     <div class="columnas" id="ver-columnas">
-      <section id="ver-ing"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#cesta"/></svg>Ingredientes</h3><ul class="ingredientes"></ul></section>
+      <section id="ver-ing"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#cesta"/></svg>Ingredientes</h3><ul class="ingredientes"></ul>
+        <button type="button" id="a-pasos" class="principal grande">Ya lo tengo todo, ir a los pasos</button></section>
       <section id="ver-pas"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#gorro"/></svg>Cómo se hace</h3><ol class="pasos" role="list"></ol></section>
     </div>
     <section id="ver-historia" class="historia no-cocina"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#libro"/></svg>Su historia</h3><p></p></section>
@@ -157,9 +158,9 @@
     </section>
   </article>
   <div class="cocina-barra" id="cocina-barra" hidden>
-    <button type="button" id="ir-ing">Ingredientes</button>
-    <button type="button" id="ir-pas">Pasos</button>
-    <button type="button" id="cocina-fin" class="principal">Terminar</button>
+    <button type="button" id="ir-ing" aria-pressed="false">Ingredientes</button>
+    <button type="button" id="ir-pas" aria-pressed="false">Pasos</button>
+    <button type="button" id="cocina-fin">Terminar</button>
   </div>
 </dialog>
 

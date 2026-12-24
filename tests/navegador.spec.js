@@ -57,10 +57,18 @@ test('subir con foto, buscar, editar, cocinar y borrar', async ({ page }) => {
   await subir(page, 'Patatas <b>a la riojana</b>', true);
   await expect(page.getByAltText(/^Foto 1 de/)).toHaveAttribute('src', /^blob:/);
   await page.getByRole('button', { name: 'Empezar a cocinar' }).click();
+  await expect(page.locator('#ver-pas')).toBeHidden(); // una sola lista a la vez
+  await page.getByRole('button', { name: 'Ya lo tengo todo' }).click();
+  await expect(page.locator('#ver-ing')).toBeHidden();
   await page.locator('#ver-pas').getByText('Cocer').click();
+  await page.screenshot({ path: `test-results/pasos-${page.viewportSize().width}.png` });
   await expect(page.locator('#ver-pas').getByRole('checkbox', { name: 'Cocer' })).toBeChecked();
   await expect(page.locator('#ver-com')).toBeHidden();
+  await page.getByRole('button', { name: 'Ingredientes', exact: true }).click();
+  await expect(page.locator('#ver-ing')).toBeVisible();
+  await page.screenshot({ path: `test-results/ing-${page.viewportSize().width}.png` });
   await page.getByRole('button', { name: 'Terminar' }).click();
+  await expect(page.locator('#ver-pas')).toBeVisible();
   await page.getByRole('button', { name: 'Editar' }).click();
   await page.getByLabel('Nombre de la receta').fill('Patatas');
   await page.getByRole('button', { name: 'Guardar receta' }).click();
@@ -114,6 +122,7 @@ test('sin conexión se ve lo último', async ({ page, context }) => {
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.unroute('https://script.google.com/**');
   await context.setOffline(true);
+  await page.waitForFunction(() => !history.state); // ya ha vuelto a la lista
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Caparrones' })).toBeVisible();
   await expect(page.getByText('Sin conexión')).toBeVisible();
