@@ -6,7 +6,7 @@ import { MAX_FOTOS, TIPOS } from './config.js';
 import { estado, recordar } from './estado.js';
 import { fechaLocal, idNuevo } from './texto.js';
 import { pararDictado, ponerDictado } from './dictado.js';
-import { $, crear } from './dom.js';
+import { $, crear, icono } from './dom.js';
 import { pintar, quitarFiltros } from './lista.js';
 import { crearSelector } from './selector.js';
 
@@ -24,8 +24,11 @@ const leer = () => Object.fromEntries(CAMPOS.map((c) => [c, $(c).value.trim()]))
 const todo = () => ({ ...leer(), fotos: selector.fotos });
 const cual = () => id ?? 'nueva';
 
+const pintarTipo = () => $('cat-icono').replaceChildren(icono(TIPOS[$('cat').value] ?? 'tipo-todas'));
+
 function poner(r) {
   for (const c of CAMPOS) $(c).value = r?.[c] ?? '';
+  pintarTipo();
   selector.poner(r?.fotos ?? []);
 }
 
@@ -138,6 +141,7 @@ export function iniciarFormulario({ guardada }) {
     clearTimeout(reloj);
     reloj = setTimeout(recordarBorrador, 500);
   });
+  $('cat').addEventListener('change', pintarTipo);
   $('titulo').addEventListener('input', () => errores());
   $('descartar').addEventListener('click', () => {
     quitarBorrador(cual());

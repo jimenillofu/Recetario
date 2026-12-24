@@ -2,9 +2,10 @@
 import * as api from './api.js';
 import { abrirCapa } from './capas.js';
 import { abrirComentarios } from './comentarios.js';
+import { TIPOS } from './config.js';
 import { estado, recordar } from './estado.js';
 import { comoTexto, lineas, sinNumero } from './texto.js';
-import { $, copiarTexto, crear, nota } from './dom.js';
+import { $, copiarTexto, crear, icono, nota } from './dom.js';
 import { comoArchivo, imagen } from './fotos.js';
 import { pintar } from './lista.js';
 import { verFoto } from './visor.js';
@@ -60,7 +61,9 @@ export function abrirReceta(id, mensaje = '') {
   if (!r) return false;
   actual = r;
   cocinar(false);
-  $('ver-tipo').textContent = r.cat;
+  const ico = TIPOS[r.cat] ?? 'tipo-otra';
+  $('ver-icono').replaceChildren(icono(ico));
+  $('ver-tipo').replaceChildren(icono(ico), r.cat || 'Otras');
   $('ver-titulo').textContent = r.titulo;
   $('ver-quien').textContent = r.quien ? `Receta de ${r.quien}` : '';
   ponerFotos(r);

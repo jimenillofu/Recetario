@@ -424,3 +424,13 @@ test('los ingredientes nunca tapan lo que viene detrás', async ({ page }) => {
   expect(solape).toBeLessThanOrEqual(0);
   await page.screenshot({ path: `test-results/final-${page.viewportSize().width}.png` });
 });
+
+test('con letra muy grande el nombre de la receta y Cerrar se ven enteros', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await invitar(page);
+  await subir(page, 'Patatas a la riojana');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '32px'; });
+  await expect(page.locator('#ver-titulo')).toBeInViewport({ ratio: 1 });
+  expect((await page.locator('#ver-titulo').boundingBox()).width).toBeGreaterThan(150);
+  await expect(page.locator('#ver-cerrar')).toBeInViewport({ ratio: 1 });
+});

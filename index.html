@@ -105,7 +105,7 @@
 </dialog>
 
 <dialog id="ver" aria-labelledby="ver-titulo">
-  <div class="barra"><b id="ver-tipo"></b>
+  <div class="barra"><span id="ver-icono" class="sello"></span><h2 id="ver-titulo"></h2>
     <button type="button" id="ver-cerrar"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#x"/></svg>Cerrar</button></div>
   <article class="dentro" id="ver-articulo">
     <div id="ver-galeria" class="galeria no-cocina">
@@ -113,7 +113,10 @@
       <span id="ver-cuenta" class="contador"></span>
       <div class="tira" id="ver-tira" role="group" aria-label="Todas las fotos"></div>
     </div>
-    <div class="cabecera"><h2 id="ver-titulo"></h2><p id="ver-quien" class="de"></p><p id="ver-mensaje" class="no-cocina" role="status"></p></div>
+    <div class="cabecera no-cocina">
+      <p id="ver-mensaje" role="status"></p>
+      <p class="datos"><span id="ver-quien" class="de"></span><span id="ver-tipo" class="etiqueta"></span></p>
+    </div>
     <div class="fila no-cocina">
       <button type="button" id="favorita" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#corazon"/></svg>Favorita</button>
       <button type="button" id="compartir"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#compartir"/></svg>Compartir</button>
@@ -182,7 +185,7 @@
         <span id="titulo-error" class="error" role="alert"></span></label>
       <div class="dos">
         <label>¿De quién es?<input id="quien" enterkeyhint="done" maxlength="60" list="nombres" placeholder="Abuela, tía, papá…" autocomplete="off"></label>
-        <label>Tipo<select id="cat"></select></label>
+        <label>Tipo<span class="con-icono"><span id="cat-icono"></span><select id="cat"></select></span></label>
       </div>
       <datalist id="nombres"></datalist>
       <p class="separador">Si la receta ya se lee en la foto, puedes guardar así.</p>

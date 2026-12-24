@@ -87,7 +87,9 @@ main { padding-block: 1rem 7.5rem; }
 .puerta h2 { font-size: 2rem; }
 
 /* Buscar y filtrar */
-.con-icono { position: relative; }
+.con-icono { position: relative; display: block; }
+.con-icono select { margin-top: 5px; padding-left: 3rem; }
+#cat-icono .ico { left: .6rem; width: 1.9rem; height: 1.9rem; stroke: none; }
 .con-icono .ico { position: absolute; left: .85rem; top: 50%; translate: 0 -50%; color: var(--pimenton); pointer-events: none; }
 .con-icono input:not([type="file"]) { margin-top: 0; padding-left: 2.9rem; }
 .chips { display: flex; gap: .5rem; margin-inline: calc(-1 * var(--lado)); padding: .75rem var(--lado); overflow-x: auto; scrollbar-width: none; }
@@ -134,9 +136,16 @@ dialog::backdrop { background: #2b0b08b8; }
 /* Receta */
 .columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
 .columnas:not(:has(> :not([hidden]))) { display: none; }
-.cabecera h2 { font-size: clamp(2.1rem, 7vw, 2.8rem); }
-.cabecera .de { margin-top: 2px; font-size: 1.25rem; }
-#ver-mensaje:not(:empty) { margin-top: .5rem; padding: .5rem .8rem; border-radius: 8px; background: var(--ocre); }
+#ver .barra { padding-left: 1rem; }
+.barra h2 { display: -webkit-box; flex: 1 1 6rem; /* con letra muy grande, Cerrar baja de línea */ overflow: hidden; font-size: clamp(1.4rem, 5.6vw, 1.9rem); -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.barra button { flex: none; }
+.sello { display: grid; place-items: center; flex: none; width: 2.9rem; height: 2.9rem; border-radius: 50%; background: var(--crema); }
+.sello .ico { width: 2.1rem; height: 2.1rem; stroke: none; }
+.datos { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; font-size: 1.25rem; }
+.datos .de:empty { display: none; }
+.etiqueta { display: inline-flex; align-items: center; gap: .45rem; padding: .2rem .8rem .2rem .5rem; border-radius: 99px; background: var(--crema); font-size: 1.125rem; font-weight: 700; }
+.etiqueta .ico { width: 1.8rem; height: 1.8rem; stroke: none; }
+#ver-mensaje:not(:empty) { margin-bottom: .8rem; padding: .5rem .8rem; border-radius: 8px; background: var(--ocre); }
 .galeria { position: relative; margin: -1.25rem -1.25rem 0; }
 .fotos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .fotos button { flex: 0 0 100%; aspect-ratio: 4 / 3; max-height: 60vh; padding: 0; border: 0; border-radius: 0; background: var(--crema); scroll-snap-align: center; }
