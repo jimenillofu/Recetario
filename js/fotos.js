@@ -135,6 +135,11 @@ export async function subir({ grande, mini }) {
   return foto;
 }
 
+export async function comoArchivo(foto, nombre) {
+  const blob = await (await fetch(await urlDe(foto))).blob();
+  return new File([blob], nombre.replace(/[\\/:*?"<>|]/g, ' '), { type: blob.type || 'image/jpeg' });
+}
+
 export async function comoDatos(foto) {
   const blob = await (await fetch(await urlDe(foto))).blob();
   return `data:${blob.type || 'image/jpeg'};base64,${await aBase64(blob)}`;

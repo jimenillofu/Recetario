@@ -6,6 +6,8 @@ import { iniciarLista, pintar } from './lista.js';
 import { abrirReceta, iniciarReceta } from './receta.js';
 import { abrirFormulario, iniciarFormulario } from './formulario.js';
 import { iniciarComentarios } from './comentarios.js';
+import { abrirCapa, iniciarCapas } from './capas.js';
+import { iniciarVisor } from './visor.js';
 import { iniciarTeclado } from './teclado.js';
 import { iniciarCopia } from './copia.js';
 
@@ -17,7 +19,9 @@ const enlace = () => `${location.origin}${location.pathname}#clave=${encodeURICo
 function mostrar(que) {
   $('puerta').hidden = que !== 'puerta';
   $('sala').hidden = que !== 'sala';
-  $('nueva').hidden = que !== 'sala';
+  $('abajo').hidden = que !== 'sala';
+  $('invitar').hidden = que !== 'sala';
+  $('reintentar').hidden = true;
   $('cargando').hidden = que !== 'cargando';
 }
 
@@ -54,7 +58,8 @@ async function actualizar() {
       $('aviso-red').hidden = false;
     } else {
       mostrar('cargando');
-      $('cargando').textContent = 'No se pudo abrir el recetario. Revisa la conexión y recarga la página.';
+      $('cargando').textContent = 'No se pudo abrir el recetario. Revisa la conexión.';
+      $('reintentar').hidden = false;
     }
     return false;
   }
@@ -84,6 +89,7 @@ async function cambiarPortada(evento) {
     estado.portada = foto;
     recordar();
     pintar();
+    $('familia').close();
     nota('Foto de portada cambiada.');
     scrollTo({ top: 0 });
   } catch {
@@ -107,7 +113,12 @@ async function arrancar() {
   iniciarReceta({ editar: abrirFormulario });
   iniciarFormulario({ guardada: (id) => abrirReceta(id, 'Receta guardada.') });
   iniciarComentarios({ cambiado: pintar });
+  iniciarCapas();
+  iniciarVisor();
   iniciarTeclado();
+  for (const b of ['invitar', 'mas-opciones']) $(b).addEventListener('click', () => { abrirCapa($('familia')); $('familia').scrollTop = 0; });
+  $('familia-cerrar').addEventListener('click', () => $('familia').close());
+  $('reintentar').addEventListener('click', () => { mostrar('cargando'); $('cargando').textContent = 'Abriendo el recetario…'; actualizar(); });
   iniciarCopia();
   $('puerta').addEventListener('submit', entrar);
   $('portada-archivo').addEventListener('change', cambiarPortada);
@@ -126,6 +137,7 @@ async function arrancar() {
   });
 
   const receta = leerDireccion();
+  if (!receta && history.state) history.replaceState(null, ''); // se recargó con una ventana abierta
   if (!estado.clave) return pedirClave();
   if (estado.recetas.length) pintarTodo(); // lo último visto, al instante
   await actualizar();

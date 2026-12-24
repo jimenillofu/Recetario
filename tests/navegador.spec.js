@@ -48,6 +48,7 @@ test('la invitación entra sola y esconde la clave', async ({ page }) => {
   await invitar(page);
   await expect(page.getByText('La mesa está puesta')).toBeVisible();
   expect(page.url()).not.toContain(google.clave);
+  await page.getByRole('button', { name: 'Invitar', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Enviar por WhatsApp' })).toHaveAttribute('href', new RegExp(google.clave));
 });
 
@@ -55,8 +56,11 @@ test('subir con foto, buscar, editar, cocinar y borrar', async ({ page }) => {
   await invitar(page);
   await subir(page, 'Patatas <b>a la riojana</b>', true);
   await expect(page.getByAltText(/^Foto 1 de/)).toHaveAttribute('src', /^blob:/);
-  await page.getByRole('button', { name: /Modo cocina/ }).click();
-  await expect(page.locator('#ver')).toHaveClass(/cocinando/);
+  await page.getByRole('button', { name: 'Empezar a cocinar' }).click();
+  await page.locator('#ver-pas').getByText('Cocer').click();
+  await expect(page.locator('#ver-pas').getByRole('checkbox', { name: 'Cocer' })).toBeChecked();
+  await expect(page.locator('#ver-com')).toBeHidden();
+  await page.getByRole('button', { name: 'Terminar' }).click();
   await page.getByRole('button', { name: 'Editar' }).click();
   await page.getByLabel('Nombre de la receta').fill('Patatas');
   await page.getByRole('button', { name: 'Guardar receta' }).click();
@@ -68,9 +72,9 @@ test('subir con foto, buscar, editar, cocinar y borrar', async ({ page }) => {
   await page.getByLabel('Buscar receta').fill('bacalao');
   await expect(page.getByText('No hay recetas con esa búsqueda')).toBeVisible();
   await page.getByLabel('Buscar receta').fill('');
-  await page.getByRole('button', { name: 'Bebidas' }).click();
-  await expect(page.locator('#lista li')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Todas' }).click();
+  await page.getByLabel('Buscar receta').fill('bacalao');
+  await page.getByRole('button', { name: 'Ver todas las recetas' }).click();
+  await expect(page.getByRole('button', { name: 'Bebidas' })).toBeHidden(); // sin recetas de ese tipo
 
   await page.locator('#lista button').click();
   await page.getByRole('button', { name: 'Borrar' }).click();
@@ -91,8 +95,10 @@ test('portada y copias', async ({ page }) => {
   await invitar(page);
   await subir(page, 'Caparrones', true);
   await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.getByRole('button', { name: 'Invitar', exact: true }).click();
   await page.getByLabel('Cambiar foto').setInputFiles(FOTO);
   await expect(page.locator('#portada')).toHaveClass(/con-foto/);
+  await page.getByRole('button', { name: 'Invitar', exact: true }).click();
   for (const [boton, nombre] of [['Libro con fotos', /\.html$/], ['Tabla para Excel', /\.csv$/]]) {
     const descarga = page.waitForEvent('download');
     await page.getByRole('button', { name: boton }).click();
@@ -144,9 +150,12 @@ test('comentar con foto, ampliarla y borrar el comentario', async ({ page }) => 
   await expect(page.getByText('Comentario enviado.')).toBeVisible();
   await expect(page.getByText('Me salieron <b>buenísimos</b>')).toBeVisible();
   await page.screenshot({ path: `test-results/comentario-${page.viewportSize().width}.png` });
-  const foto = page.getByRole('button', { name: 'Foto 1 del comentario de Tía Ana' });
+  const foto = page.getByRole('button', { name: /Foto 1 de.*Tía Ana/ });
   await foto.click();
-  await expect(foto).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#visor')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#visor')).toBeHidden();
+  await expect(page.locator('#ver')).toBeVisible();
 
   await page.reload();
   await expect(page.locator('#lista')).toContainText('1 comentario'); // la receta se vuelve a abrir sola
@@ -248,7 +257,7 @@ test('salir de un campo de texto y llegar a guardar', async ({ page, isMobile })
   await page.getByLabel('Nombre de la receta').fill('Caparrones');
   await page.getByLabel('Nombre de la receta').press('Enter');
   await expect(page.getByLabel('Nombre de la receta')).not.toBeFocused();
-  await expect(page.locator('#form-error')).toBeEmpty(); // Intro no intenta guardar
+  await expect(page.locator('#fotos-error')).toBeEmpty(); // Intro no intenta guardar
   const listo = page.getByRole('button', { name: 'Listo, cerrar teclado' });
   if (!isMobile) return expect(listo).toBeHidden();
 
@@ -300,4 +309,86 @@ test('diez fotos de una vez', async ({ page }) => {
   await expect(page.locator('#fotos .miniaturas img')).toHaveCount(10);
   await page.getByRole('button', { name: 'Guardar receta' }).click();
   await expect(page.locator('#ver-fotos img')).toHaveCount(10);
+});
+
+test('atrás cierra la ventana y no sale de la página', async ({ page }) => {
+  await invitar(page);
+  await subir(page, 'Caparrones', true);
+  await page.goBack();
+  await expect(page.locator('#ver')).toBeHidden();
+  await page.locator('#lista button').click();
+  await page.locator('#ver-fotos button').click();
+  await page.getByRole('button', { name: 'Ampliar' }).click();
+  await expect(page.locator('#visor-marco')).toHaveClass(/ampliada/);
+  expect(await page.locator('#visor-marco').evaluate((e) => e.scrollWidth > e.clientWidth * 2)).toBe(true);
+  await page.goBack();
+  await expect(page.locator('#visor')).toBeHidden();
+  await expect(page.locator('#ver')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#ver')).toBeHidden();
+  await expect(page.getByText('1 receta', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Subir una receta' }).click();
+  await page.goBack();
+  await expect(page.locator('#formulario')).toBeHidden();
+  expect(page.url()).toMatch(/\/$/);
+});
+
+test('lo que se deja a medias al cambiar una receta se recupera o se descarta', async ({ page }) => {
+  await invitar(page);
+  await subir(page, 'Caparrones', true);
+  await page.getByRole('button', { name: 'Editar' }).click();
+  await expect(page.getByText('Aquí sigue lo que dejaste')).toBeHidden();
+  await page.getByLabel('Nombre de la receta').fill('Caparrones de Anguiano');
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.waitForFunction(() => !history.state); // ya ha vuelto a la lista
+  await page.reload();
+  await page.locator('#lista button').click();
+  await expect(page.locator('#ver-titulo')).toHaveText('Caparrones');
+  await page.getByRole('button', { name: 'Editar' }).click();
+  await expect(page.getByText('Aquí sigue lo que dejaste')).toBeVisible();
+  await expect(page.getByLabel('Nombre de la receta')).toHaveValue('Caparrones de Anguiano');
+  await expect(page.locator('#fotos .miniaturas img')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Descartar los cambios' }).click();
+  await expect(page.getByLabel('Nombre de la receta')).toHaveValue('Caparrones');
+  await expect(page.locator('#formulario')).toBeVisible();
+  await expect(page.getByText('Aquí sigue lo que dejaste')).toBeHidden();
+});
+
+test('el error se ve junto al campo', async ({ page }) => {
+  await invitar(page);
+  await page.getByRole('button', { name: 'Subir una receta' }).click();
+  await page.getByRole('button', { name: 'Guardar receta' }).click();
+  await expect(page.getByText('Ponle un nombre a la receta.')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText('Añade una foto, o escribe')).toBeInViewport({ ratio: 1 });
+});
+
+test('una foto que falla se puede reintentar', async ({ page, context }) => {
+  await invitar(page);
+  await page.getByRole('button', { name: 'Subir una receta' }).click();
+  let cortada = true;
+  await context.route('https://script.google.com/**', (r) => (cortada && r.request().postData().includes('subirFoto') ? r.abort() : r.fallback()));
+  await page.getByLabel('Nombre de la receta').fill('Caparrones');
+  await page.locator('#fotos').getByLabel('Elegir fotos').setInputFiles([FOTO, FOTO]);
+  await expect(page.locator('#fotos .fallo')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Guardar receta' }).click();
+  await expect(page.getByText('Hay fotos sin subir')).toBeVisible();
+  cortada = false;
+  await page.getByRole('button', { name: 'Reintentar foto 1' }).click();
+  await page.getByRole('button', { name: 'Quitar foto 2' }).click();
+  await page.getByRole('button', { name: 'Guardar receta' }).click();
+  await expect(page.locator('#ver-fotos img')).toHaveCount(1);
+});
+
+test('favoritas y una al azar', async ({ page }) => {
+  await invitar(page);
+  for (const n of ['Una', 'Dos', 'Tres']) {
+    await subir(page, n);
+    if (n === 'Dos') await page.getByRole('button', { name: 'Favorita', exact: true }).click();
+    await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  }
+  await page.getByRole('button', { name: 'Favoritas' }).click();
+  await expect(page.locator('#lista li')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Todas' }).click();
+  await page.getByRole('button', { name: '¿Qué hacemos hoy?' }).click();
+  await expect(page.getByText('¿Y si hoy hacemos esta?')).toBeVisible();
 });

@@ -17,6 +17,7 @@ export const estado = {
   portada: typeof guardado.portada === 'string' ? guardado.portada : '',
   comentarios: guardado.comentarios === true, // el servicio de Google ya sabe guardarlos
   maxFotos: Number(guardado.maxFotos) || 0, // 0: el servicio no lo dice
+  favoritas: Array.isArray(guardado.favoritas) ? guardado.favoritas : [], // solo en este dispositivo
   yo: typeof guardado.yo === 'string' ? guardado.yo : '', // nombre con el que comenta
 };
 
@@ -32,6 +33,7 @@ export async function olvidar() {
   Object.assign(estado, { clave: '', recetas: [], portada: '' });
   try {
     localStorage.removeItem(LUGAR);
+    localStorage.removeItem('recetario-borradores');
     await caches.delete('recetario-fotos');
   } catch {
     // Nada que borrar.

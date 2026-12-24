@@ -6,6 +6,7 @@ import { $, crear } from './dom.js';
 import { estado, recordar } from './estado.js';
 import { imagen } from './fotos.js';
 import { crearSelector } from './selector.js';
+import { verFoto } from './visor.js';
 import { fechaLarga, fechaLocal, idNuevo } from './texto.js';
 
 let receta = null;
@@ -24,13 +25,9 @@ function cambiar(id, como) {
 }
 
 function foto(f, i, c) {
-  const alt = `Foto ${i + 1} del comentario de ${c.quien || 'la familia'}`;
-  const boton = crear('button', { type: 'button', ariaExpanded: 'false' }, imagen(f, { mini: true, alt }));
-  boton.addEventListener('click', () => {
-    const grande = boton.classList.toggle('ampliada');
-    boton.ariaExpanded = String(grande);
-    boton.replaceChildren(imagen(f, { mini: !grande, alt }));
-  });
+  const de = `el comentario de ${c.quien || 'la familia'}`;
+  const boton = crear('button', { type: 'button' }, imagen(f, { mini: true, alt: `Foto ${i + 1} de ${de}` }));
+  boton.addEventListener('click', () => verFoto(c.fotos, i, de));
   return boton;
 }
 
@@ -69,7 +66,7 @@ function pintar() {
 
 function escribir(si) {
   $('com-form').hidden = !si;
-  $('com-nuevo').hidden = si;
+  $('com-botones').hidden = si;
 }
 
 function vaciar() {
@@ -103,6 +100,10 @@ async function enviar(evento) {
     $('com-texto').focus();
     return;
   }
+  if (selector.sinSubir) {
+    $('com-error').textContent = 'Hay fotos sin subir: pulsa Reintentar o quítalas.';
+    return;
+  }
   nuevoId ??= idNuevo('c');
   const nuevo = { id: nuevoId, quien: $('com-quien').value.trim(), texto, fotos, fecha: fechaLocal() };
   $('com-error').textContent = '';
@@ -131,7 +132,10 @@ export function iniciarComentarios({ cambiado }) {
   alCambiar = cambiado;
   selector = crearSelector($('com-fotos'), {
     max: () => estado.maxFotos || MAX_FOTOS_COMENTARIO,
-    alOcupar: (si) => { $('com-enviar').disabled = si; },
+    alSubir: (hechas, total) => {
+      $('com-enviar').disabled = total > 0;
+      $('com-enviar').textContent = total ? `Subiendo fotos: ${hechas} de ${total}…` : 'Enviar comentario';
+    },
   });
   ponerDictado($('com-texto'), { texto: 'Dictar el comentario', ayuda: 'Te escucho.' });
   $('com-nuevo').addEventListener('click', () => {
@@ -139,6 +143,10 @@ export function iniciarComentarios({ cambiado }) {
     $('com-estado').textContent = '';
     escribir(true);
     $('com-texto').focus();
+  });
+  $('com-hecha').addEventListener('click', () => {
+    $('com-nuevo').click();
+    $('com-texto').value ||= '¡La he hecho! ';
   });
   $('com-cancelar').addEventListener('click', () => { vaciar(); $('com-nuevo').focus(); });
   $('com-form').addEventListener('submit', enviar);
