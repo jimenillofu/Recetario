@@ -136,8 +136,10 @@ dialog::backdrop { background: #2b0b08b8; }
 /* Receta */
 .columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
 .columnas:not(:has(> :not([hidden]))) { display: none; }
-#ver .barra { padding-left: 1rem; }
-.barra h2 { display: -webkit-box; flex: 1 1 6rem; /* con letra muy grande, Cerrar baja de línea */ overflow: hidden; font-size: clamp(1.4rem, 5.6vw, 1.9rem); -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+#ver .barra { justify-content: flex-start; padding-left: 1rem; }
+#ver-cerrar { margin-left: auto; }
+/* Bloque normal: con -webkit-box, Safari no lo estira y el nombre acaba en el centro. */
+.barra h2 { flex: 1 1 6rem; max-height: 3.4em; overflow: hidden; font-size: clamp(1.4rem, 5.6vw, 1.9rem); text-align: start; text-wrap: wrap; }
 .barra button { flex: none; }
 .sello { display: grid; place-items: center; flex: none; width: 2.9rem; height: 2.9rem; border-radius: 50%; background: var(--crema); }
 .sello .ico { width: 2.1rem; height: 2.1rem; stroke: none; }
@@ -246,8 +248,10 @@ dialog::backdrop { background: #2b0b08b8; }
 
 .nota { position: fixed; inset: auto 16px 6.5rem; z-index: 10; max-width: 560px; margin-inline: auto; padding: 14px 18px; border-radius: var(--radio); background: var(--tinta); color: #fff; text-align: center; }
 
-@media (max-width: 700px) {
-  dialog { height: 100dvh; border-radius: 0; }
+/* En móvil y tablet, a pantalla completa: la barra siempre arriba, aunque la receta sea corta. */
+@media (max-width: 999px) {
+  dialog { width: 100%; height: 100dvh; border-radius: 0; }
+  .fotos button { max-height: 45vh; }
 }
 @media (min-width: 820px) {
   .lista { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1.8rem 1.4rem; }
@@ -257,6 +261,7 @@ dialog::backdrop { background: #2b0b08b8; }
 @media (min-width: 1000px) {
   #ver { width: 1040px; }
   .fotos button { aspect-ratio: auto; height: 360px; }
+  #ver { height: 100dvh; }
   #ver.cocinando { width: 760px; }
   #ver:not(.cocinando) .columnas.doble { grid-template-columns: 340px minmax(0, 1fr); column-gap: 2.5rem; }
   #cocinar { justify-self: start; padding-inline: 2rem; }

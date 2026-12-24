@@ -434,3 +434,19 @@ test('con letra muy grande el nombre de la receta y Cerrar se ven enteros', asyn
   expect((await page.locator('#ver-titulo').boundingBox()).width).toBeGreaterThan(150);
   await expect(page.locator('#ver-cerrar')).toBeInViewport({ ratio: 1 });
 });
+
+test('en tablet la barra de la receta va arriba y el nombre junto a su icono', async ({ page }) => {
+  await invitar(page);
+  await subir(page, 'Alubias');
+  for (const [width, height] of [[768, 1024], [820, 1180], [1024, 768], [1180, 820]]) {
+    await page.setViewportSize({ width, height });
+    for (const cocinando of [false, true]) {
+      if (cocinando) await page.getByRole('button', { name: 'Empezar a cocinar' }).click();
+      const [icono, nombre, cerrar] = await Promise.all(['#ver-icono', '#ver-titulo', '#ver-cerrar'].map((x) => page.locator(x).boundingBox()));
+      expect(icono.y).toBeLessThan(20);
+      expect(nombre.x - (icono.x + icono.width)).toBeLessThan(20);
+      expect(cerrar.x).toBeGreaterThan(nombre.x + 100);
+      if (cocinando) await page.getByRole('button', { name: 'Terminar' }).click();
+    }
+  }
+});
