@@ -36,7 +36,7 @@ La clave se cambia en la hoja, pestaña **Clave**, casilla B1.
 
 ## Dictado
 
-Usa el reconocimiento de voz del navegador (`js/dictado.js`): el audio lo procesa el fabricante del navegador (Google en Chrome), no este proyecto. Donde no existe, los botones no aparecen.
+Usa el reconocimiento de voz del navegador (`js/dictado.js`): el audio lo procesa el fabricante del navegador (Google en Chrome), no este proyecto. Donde no existe, el botón explica cómo dictar con el teclado.
 
 ## Desarrollo
 

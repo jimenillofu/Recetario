@@ -1,4 +1,4 @@
-/** Dictar en vez de escribir. Usa el reconocimiento de voz del navegador; si no lo tiene, no aparece. */
+/** Dictar en vez de escribir. Usa el reconocimiento de voz del navegador; si no lo tiene, se explica la alternativa. */
 import { crear, icono } from './dom.js';
 import { unirDictado } from './texto.js';
 
@@ -18,7 +18,6 @@ export function pararDictado() { parar?.(); }
 
 /** Añade un botón de dictado bajo el campo. Con porLineas, cada pausa empieza una línea nueva. */
 export function ponerDictado(campo, { texto, ayuda, porLineas = false }) {
-  if (!Reconocedor) return;
   const etiqueta = crear('span', { textContent: texto });
   const boton = crear('button', { type: 'button', className: 'dictar' }, icono('micro'), etiqueta);
   const aviso = crear('p', { role: 'status', className: 'suave' });
@@ -82,6 +81,13 @@ export function ponerDictado(campo, { texto, ayuda, porLineas = false }) {
     escuchar();
   }
 
+  if (!Reconocedor) {
+    boton.addEventListener('click', () => {
+      aviso.textContent = 'Este navegador no deja dictar desde aquí. Usa el micrófono del teclado, o abre el recetario en Chrome.';
+      campo.focus();
+    });
+    return;
+  }
   boton.addEventListener('click', () => (boton.classList.contains('escuchando') ? pararDictado() : empezar()));
   campo.closest('dialog')?.addEventListener('close', pararDictado);
   document.addEventListener('visibilitychange', () => { if (document.hidden) pararDictado(); });

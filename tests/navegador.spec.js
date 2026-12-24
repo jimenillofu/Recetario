@@ -217,11 +217,12 @@ test('dictar sin permiso explica qué hacer', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Dictar los pasos' })).toBeVisible();
 });
 
-test('sin reconocimiento de voz no hay botones de dictado', async ({ page }) => {
+test('sin reconocimiento de voz se explica la alternativa', async ({ page }) => {
   await page.addInitScript(() => { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; });
   await invitar(page);
   await page.getByRole('button', { name: 'Subir una receta' }).click();
-  await expect(page.getByRole('button', { name: /Dictar/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Dictar los ingredientes' }).click();
+  await expect(page.getByText('Usa el micrófono del teclado')).toBeVisible();
 });
 
 test('al guardar deja de escuchar y conserva lo dictado', async ({ page }) => {

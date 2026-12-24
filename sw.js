@@ -8,7 +8,7 @@ const PAGINA = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(DEPOSITO).then((c) => c.addAll(PAGINA)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(DEPOSITO).then((c) => c.addAll(PAGINA.map((p) => new Request(p, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
@@ -19,7 +19,8 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const deposito = await caches.open(DEPOSITO);
     try {
-      const r = await fetch(request);
+      // GitHub deja reutilizar cada archivo 10 minutos; "no-cache" pregunta siempre si hay uno nuevo.
+      const r = await fetch(request.url, { cache: 'no-cache' });
       if (r.ok) e.waitUntil(deposito.put(request, r.clone()));
       return r;
     } catch {
