@@ -10,10 +10,12 @@ let alAbrir = () => {};
 let portadaPuesta = '';
 
 function tarjeta(r) {
+  const n = r.comentarios?.length ?? 0;
   const boton = crear('button', { type: 'button' },
     crear('span', { className: 'marco' }, r.fotos[0] ? imagen(r.fotos[0], { mini: true }) : icono(TIPOS[r.cat] ?? 'tipo-otra')),
     crear('h3', { textContent: r.titulo }),
-    crear('span', { className: 'suave', textContent: r.quien ? `De ${r.quien}` : r.cat }));
+    crear('span', { className: 'suave', textContent: r.quien ? `De ${r.quien}` : r.cat }),
+    n ? crear('span', { className: 'suave cuantos' }, icono('bocadillo'), n === 1 ? '1 comentario' : `${n} comentarios`) : null);
   boton.dataset.id = r.id;
   return crear('li', {}, boton);
 }

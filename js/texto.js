@@ -11,6 +11,15 @@ export const llano = (texto) => String(texto ?? '').toLowerCase().normalize('NFD
 export const fechaLocal = (d = new Date()) =>
   [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 
+/** "2026-12-24" → "24 dic 2026". */
+export function fechaLarga(fecha) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(fecha ?? '');
+  if (!m) return '';
+  return new Date(m[1], m[2] - 1, m[3]).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export const idNuevo = (letra) => `${letra}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+
 export const escapar = (texto) =>
   String(texto ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -40,6 +49,9 @@ export function comoTexto(r) {
   ].filter(Boolean).join('\n\n');
 }
 
+export const comentariosEnTexto = (r) =>
+  (r.comentarios ?? []).map((c) => `${c.quien || 'Alguien de la familia'} (${fechaLarga(c.fecha)}): ${c.texto || 'solo fotos'}`);
+
 /** Tabla con punto y coma, que es lo que espera Excel en español. */
 export function comoTabla(recetas) {
   const celda = (x) => {
@@ -48,8 +60,8 @@ export function comoTabla(recetas) {
     return `"${t.replaceAll('"', '""')}"`;
   };
   const filas = [
-    ['Receta', 'De quién', 'Tipo', 'Ingredientes', 'Cómo se hace', 'Historia o truco', 'Número de fotos', 'Fecha'],
-    ...porTitulo(recetas).map((r) => [r.titulo, r.quien, r.cat, r.ing, r.pas, r.hist, r.fotos.length, r.creada]),
+    ['Receta', 'De quién', 'Tipo', 'Ingredientes', 'Cómo se hace', 'Historia o truco', 'Número de fotos', 'Fecha', 'Comentarios'],
+    ...porTitulo(recetas).map((r) => [r.titulo, r.quien, r.cat, r.ing, r.pas, r.hist, r.fotos.length, r.creada, comentariosEnTexto(r).join('\n')]),
   ];
   return `\ufeff${filas.map((f) => f.map(celda).join(';')).join('\r\n')}`;
 }

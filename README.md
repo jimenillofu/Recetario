@@ -10,7 +10,7 @@ Página para que toda la familia suba, busque y cocine las recetas de casa.
 |---|---|---|
 | Página | Este repositorio, publicada con GitHub Pages | Lo que se ve. No contiene recetas, fotos ni claves |
 | Servicio | `google/Code.js`, en Google Apps Script | Comprueba la clave y lee o guarda los datos |
-| Datos | Hoja de cálculo y carpeta de Drive del dueño | Recetas, fotos y clave |
+| Datos | Hoja de cálculo y carpeta de Drive del dueño | Recetas, comentarios, fotos y clave |
 
 > **Este repositorio es público.** No subas nunca la clave, recetas privadas ni fotos familiares.
 

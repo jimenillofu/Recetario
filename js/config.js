@@ -14,3 +14,4 @@ export const TIPOS = {
 };
 
 export const MAX_FOTOS = 6;
+export const MAX_FOTOS_COMENTARIO = 4;

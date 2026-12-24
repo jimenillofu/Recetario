@@ -1,6 +1,6 @@
 /** Copias para guardar fuera: libro con fotos y tabla. */
 import { estado } from './estado.js';
-import { comoTabla, escapar, fechaLocal, lineas, porTitulo, sinNumero } from './texto.js';
+import { comentariosEnTexto, comoTabla, escapar, fechaLocal, lineas, porTitulo, sinNumero } from './texto.js';
 import { $, descargar, nota } from './dom.js';
 import { comoDatos } from './fotos.js';
 
@@ -9,16 +9,19 @@ const ESTILO = 'body{font:18px/1.5 Candara,"Trebuchet MS",sans-serif;color:#3315
 const seccion = (titulo, etiqueta, cosas) => (cosas.length
   ? `<h3>${titulo}</h3><${etiqueta}>${cosas.map((x) => `<li>${escapar(x)}</li>`).join('')}</${etiqueta}>` : '');
 
+/** Las de la receta y, detrás, las de sus comentarios. */
+const fotosDe = (r) => [...r.fotos, ...(r.comentarios ?? []).flatMap((c) => c.fotos)];
+
 async function libro() {
   const recetas = porTitulo(estado.recetas);
-  const total = recetas.reduce((n, r) => n + r.fotos.length, 0);
+  const total = recetas.reduce((n, r) => n + fotosDe(r).length, 0);
   let hechas = 0;
   let faltan = 0;
   let cuerpo = '';
   $('copia-libro').disabled = true;
   for (const r of recetas) {
     let imagenes = '';
-    for (const f of r.fotos) {
+    for (const f of fotosDe(r)) {
       nota(`Preparando foto ${++hechas} de ${total}…`);
       try {
         imagenes += `<img alt="" src="${await comoDatos(f)}">`;
@@ -27,7 +30,7 @@ async function libro() {
       }
     }
     const de = [r.quien && `De ${r.quien}`, r.cat].filter(Boolean).join(', ');
-    cuerpo += `<article><h2>${escapar(r.titulo)}</h2><p>${escapar(de)}</p>${imagenes}${r.hist ? `<p class="h">${escapar(r.hist)}</p>` : ''}${seccion('Ingredientes', 'ul', lineas(r.ing))}${seccion('Cómo se hace', 'ol', lineas(r.pas).map(sinNumero))}</article>`;
+    cuerpo += `<article><h2>${escapar(r.titulo)}</h2><p>${escapar(de)}</p>${imagenes}${r.hist ? `<p class="h">${escapar(r.hist)}</p>` : ''}${seccion('Ingredientes', 'ul', lineas(r.ing))}${seccion('Cómo se hace', 'ol', lineas(r.pas).map(sinNumero))}${seccion('Comentarios', 'ul', comentariosEnTexto(r))}</article>`;
   }
   $('copia-libro').disabled = false;
   descargar(`Recetario de la familia ${fechaLocal()}.html`,

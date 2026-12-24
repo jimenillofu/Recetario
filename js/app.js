@@ -5,6 +5,7 @@ import { preparar, subir } from './fotos.js';
 import { iniciarLista, pintar } from './lista.js';
 import { abrirReceta, iniciarReceta } from './receta.js';
 import { abrirFormulario, iniciarFormulario } from './formulario.js';
+import { iniciarComentarios } from './comentarios.js';
 import { iniciarCopia } from './copia.js';
 
 const REFRESCO = 30_000;
@@ -35,8 +36,8 @@ function pintarTodo() {
 async function actualizar() {
   ultima = Date.now();
   try {
-    const { recetas, portada } = await api.listar();
-    Object.assign(estado, { recetas, portada });
+    const { recetas, portada, comentarios = false } = await api.listar();
+    Object.assign(estado, { recetas, portada, comentarios });
     recordar();
     $('aviso-red').hidden = true;
     pintarTodo();
@@ -104,6 +105,7 @@ async function arrancar() {
   iniciarLista({ abrir: abrirReceta });
   iniciarReceta({ editar: abrirFormulario });
   iniciarFormulario({ guardada: (id) => abrirReceta(id, 'Receta guardada.') });
+  iniciarComentarios({ cambiado: pintar });
   iniciarCopia();
   $('puerta').addEventListener('submit', entrar);
   $('portada-archivo').addEventListener('change', cambiarPortada);

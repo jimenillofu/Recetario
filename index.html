@@ -110,6 +110,23 @@
       <div class="fila"><button type="button" class="principal" id="borrar-si">Sí, borrar</button><button type="button" id="borrar-no">No, dejarla</button></div>
     </div>
     <p id="ver-mensaje" role="status"></p>
+    <section id="ver-com" class="comentarios" hidden>
+      <h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#bocadillo"/></svg>Comentarios</h3>
+      <p id="com-vacio" class="suave">¿La has cocinado? Cuenta cómo te ha salido.</p>
+      <ul id="com-lista"></ul>
+      <p id="com-estado" role="status"></p>
+      <button type="button" id="com-nuevo">Escribir un comentario</button>
+      <form id="com-form" novalidate hidden>
+        <label>Tu comentario<textarea id="com-texto" rows="3" maxlength="2000"></textarea></label>
+        <label>Tu nombre<input id="com-quien" maxlength="60" list="nombres" autocomplete="off"></label>
+        <div id="com-fotos" role="group" aria-label="Fotos del comentario"></div>
+        <p id="com-error" class="error" role="alert"></p>
+        <div class="fila">
+          <button type="submit" class="principal" id="com-enviar">Enviar comentario</button>
+          <button type="button" id="com-cancelar">Cancelar</button>
+        </div>
+      </form>
+    </section>
   </article>
 </dialog>
 
@@ -126,10 +143,8 @@
       </div>
       <datalist id="nombres"></datalist>
       <div>
-        <label class="soltar" id="soltar"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#foto"/></svg>Añadir fotos<small>Del plato o del papel, hasta 6</small>
-          <input type="file" id="fotos" accept="image/*" multiple></label>
-        <p id="fotos-estado" role="status"></p>
-        <div id="miniaturas" class="miniaturas"></div>
+        <p class="rotulo" id="fotos-rotulo">Fotos<small>Del plato o de la receta escrita en papel, hasta 6</small></p>
+        <div id="fotos" role="group" aria-labelledby="fotos-rotulo"></div>
       </div>
       <label>Ingredientes<small>Uno en cada línea</small><textarea id="ing" rows="5" maxlength="6000"></textarea></label>
       <label>Cómo se hace<small>Un paso en cada línea</small><textarea id="pas" rows="6" maxlength="12000"></textarea></label>

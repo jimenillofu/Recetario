@@ -25,8 +25,8 @@ async function subir(page, nombre, conFoto = false) {
   await page.getByLabel('Ingredientes').fill('Patatas\nChorizo');
   await page.getByLabel('Cómo se hace').fill('1. Cascar\n2. Cocer');
   if (conFoto) {
-    await page.getByLabel('Añadir fotos').setInputFiles(FOTO);
-    await expect(page.getByAltText('Foto 1')).toHaveAttribute('src', /^blob:/);
+    await page.locator('#fotos').getByLabel('Elegir fotos').setInputFiles(FOTO);
+    await expect(page.locator('#fotos').getByAltText('Foto 1')).toHaveAttribute('src', /^blob:/);
   }
   await page.getByRole('button', { name: 'Guardar receta' }).click();
   await expect(page.getByText('Receta guardada.')).toBeVisible();
@@ -118,4 +118,56 @@ test('nada se sale de la pantalla', async ({ page }) => {
   await subir(page, 'Caparrones con todos sus sacramentos');
   await page.getByRole('button', { name: 'Cerrar' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('la cámara se abre directamente en el móvil', async ({ page, isMobile }) => {
+  await invitar(page);
+  await page.getByRole('button', { name: 'Subir una receta' }).click();
+  const camara = page.locator('#fotos').getByLabel('Hacer foto');
+  if (!isMobile) return expect(camara).toBeHidden();
+  await expect(camara).toHaveAttribute('capture', 'environment');
+  await camara.setInputFiles(FOTO);
+  await expect(page.locator('#fotos').getByAltText('Foto 1')).toHaveAttribute('src', /^blob:/);
+});
+
+test('comentar con foto, ampliarla y borrar el comentario', async ({ page }) => {
+  await invitar(page);
+  await subir(page, 'Caparrones');
+  await page.getByRole('button', { name: 'Escribir un comentario' }).click();
+  await page.getByRole('button', { name: 'Enviar comentario' }).click();
+  await expect(page.getByText('Escribe algo o añade una foto.')).toBeVisible();
+  await page.getByLabel('Tu comentario').fill('Me salieron <b>buenísimos</b>');
+  await page.getByLabel('Tu nombre').fill('Tía Ana');
+  await page.locator('#com-fotos').getByLabel('Elegir fotos').setInputFiles(FOTO);
+  await expect(page.locator('#com-fotos').getByAltText('Foto 1')).toHaveAttribute('src', /^blob:/);
+  await page.getByRole('button', { name: 'Enviar comentario' }).click();
+  await expect(page.getByText('Comentario enviado.')).toBeVisible();
+  await expect(page.getByText('Me salieron <b>buenísimos</b>')).toBeVisible();
+  await page.screenshot({ path: `test-results/comentario-${page.viewportSize().width}.png` });
+  const foto = page.getByRole('button', { name: 'Foto 1 del comentario de Tía Ana' });
+  await foto.click();
+  await expect(foto).toHaveAttribute('aria-expanded', 'true');
+
+  await page.reload();
+  await expect(page.locator('#lista')).toContainText('1 comentario'); // la receta se vuelve a abrir sola
+  await expect(page.locator('#com-lista li')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Escribir un comentario' }).click();
+  await expect(page.getByLabel('Tu nombre')).toHaveValue('Tía Ana');
+  await page.locator('#com-form').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/escribir-${page.viewportSize().width}.png` });
+  await page.getByRole('button', { name: 'Borrar el comentario de Tía Ana' }).click();
+  await page.locator('#com-lista').getByRole('button', { name: 'Sí, borrar' }).click();
+  await expect(page.getByText('Comentario borrado.')).toBeVisible();
+  await expect(page.locator('#com-lista li')).toHaveCount(0);
+});
+
+test('con el servicio antiguo no se ofrecen comentarios', async ({ page, context }) => {
+  await context.route('https://script.google.com/**', async (r) => {
+    const cuerpo = JSON.parse(google.atender(r.request().postData()));
+    if (cuerpo.datos?.recetas) { delete cuerpo.datos.comentarios; cuerpo.datos.recetas.forEach((x) => { delete x.comentarios; }); }
+    await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(cuerpo) });
+  });
+  await invitar(page);
+  await subir(page, 'Caparrones');
+  await expect(page.locator('#ver-com')).toBeHidden();
 });

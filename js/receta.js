@@ -1,10 +1,11 @@
-/** Ventana de una receta: leer, cocinar, compartir y borrar. */
+/** Ventana de una receta: leer, cocinar, compartir y borrar. Los comentarios van en comentarios.js. */
 import * as api from './api.js';
 import { estado, recordar } from './estado.js';
 import { comoTexto, lineas, sinNumero } from './texto.js';
 import { $, copiarTexto, crear, nota } from './dom.js';
 import { imagen } from './fotos.js';
 import { pintar } from './lista.js';
+import { abrirComentarios } from './comentarios.js';
 
 let actual = null;
 let pantalla = null; // bloqueo que mantiene la pantalla encendida
@@ -40,6 +41,7 @@ export function abrirReceta(id, mensaje = '') {
   $('ver-pas').querySelector('ol').replaceChildren(...pasos.map((x) => crear('li', { textContent: sinNumero(x) })));
   $('cocinar').hidden = !ing.length && !pasos.length;
 
+  abrirComentarios(r);
   $('seguro').hidden = true;
   $('ver-mensaje').textContent = mensaje;
   if (!$('ver').open) $('ver').showModal();

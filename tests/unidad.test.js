@@ -28,7 +28,7 @@ test('copias: texto numerado y tabla sin fórmulas', () => {
 
 test('sin la clave no se puede hacer nada', () => {
   const g = crearGoogle();
-  for (const accion of ['listar', 'guardar', 'borrar', 'subirFoto', 'verFotos', 'cambiarPortada']) {
+  for (const accion of ['listar', 'guardar', 'borrar', 'comentar', 'borrarComentario', 'subirFoto', 'verFotos', 'cambiarPortada']) {
     assert.deepEqual(g.pedir(accion, {}, 'mala'), { ok: false, error: 'CLAVE' });
     assert.deepEqual(g.pedir(accion, {}, ''), { ok: false, error: 'CLAVE' });
   }
@@ -85,4 +85,32 @@ test('fotos: solo las del recetario o las enlazadas en la hoja', () => {
   g.pestana('Recetas').push(['Con enlace', '', '', '', '', '', '', `https://drive.google.com/file/d/${ajena}/view?usp=sharing`]);
   assert.deepEqual(g.pedir('listar').datos.recetas[0].fotos, [token]);
   assert.equal(g.pedir('verFotos', { fotos: [{ foto: token }] }).datos[0].base64, 'x');
+});
+
+test('comentarios: enviar, reintentar, borrar y separar por receta', () => {
+  const g = crearGoogle();
+  g.pedir('guardar', receta());
+  g.pedir('guardar', receta({ id: 'r7654321', titulo: 'Otra' }));
+  assert.equal(g.pedir('listar').datos.comentarios, true);
+  assert.deepEqual(g.pedir('listar').datos.recetas[0].comentarios, []);
+  const foto = g.pedir('subirFoto', { grande: FOTO, mini: FOTO }).datos;
+  const c = { id: 'c1234567', receta: 'r1234567', quien: 'Tía Ana', texto: '=buenísimas', fotos: [foto] };
+  assert.equal(g.pedir('comentar', c).ok, true);
+  assert.equal(g.pedir('comentar', c).ok, true); // reintento
+  const de = (id) => g.pedir('listar').datos.recetas.find((r) => r.id === id).comentarios;
+  const [uno, ...mas] = de('r1234567');
+  assert.equal(mas.length, 0);
+  assert.equal(uno.texto, '=buenísimas');
+  assert.deepEqual(uno.fotos, [foto]);
+  assert.match(uno.fecha, /^\d{4}-\d\d-\d\d$/);
+  assert.deepEqual(de('r7654321'), []);
+  g.pedir('guardar', receta({ titulo: 'Con otro nombre' })); // editar la receta no los pierde
+  assert.equal(de('r1234567').length, 1);
+
+  for (const mal of [{ texto: ' ', fotos: [] }, { receta: 'r0000000' }, { receta: '' }, { id: 'x' }, { fotos: ['inventada'] }]) {
+    assert.equal(g.pedir('comentar', { ...c, id: 'c7777777', ...mal }).error, 'DATOS');
+  }
+  g.pedir('borrarComentario', { id: c.id });
+  assert.deepEqual(de('r1234567'), []);
+  assert.equal(g.pestana('Comentarios').length, 2); // sigue en la hoja
 });

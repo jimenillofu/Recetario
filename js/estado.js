@@ -15,6 +15,8 @@ export const estado = {
   clave: typeof guardado.clave === 'string' ? guardado.clave : '',
   recetas: Array.isArray(guardado.recetas) ? guardado.recetas : [],
   portada: typeof guardado.portada === 'string' ? guardado.portada : '',
+  comentarios: guardado.comentarios === true, // el servicio de Google ya sabe guardarlos
+  yo: typeof guardado.yo === 'string' ? guardado.yo : '', // nombre con el que comenta
 };
 
 export function recordar() {
