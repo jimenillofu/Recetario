@@ -22,7 +22,8 @@ self.addEventListener('fetch', (e) => {
     try {
       // GitHub deja reutilizar cada archivo 10 minutos; "no-cache" pregunta siempre si hay uno nuevo.
       const r = await fetch(request.url, { cache: 'no-cache' });
-      if (r.ok) e.waitUntil(deposito.put(request, r.clone()));
+      // Se guarda sin "?v=…", para tener una sola copia de cada archivo: la última.
+      if (r.ok) e.waitUntil(deposito.put(request.url.split(/[?#]/)[0], r.clone()));
       return r;
     } catch {
       return (await deposito.match(request, { ignoreSearch: true })) ?? Response.error();
