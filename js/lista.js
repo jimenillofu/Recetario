@@ -1,5 +1,5 @@
 /** Portada, filtros y lista de recetas. */
-import { TIPOS } from './config.js';
+import { BREVES, TIPOS } from './config.js';
 import { estado } from './estado.js';
 import { filtrar, nombres } from './texto.js';
 import { $, crear, icono } from './dom.js';
@@ -44,7 +44,7 @@ export function pintar() {
   const elegido = $('quien-filtro').value;
   const quienes = nombres(recetas);
   $('quien-filtro').replaceChildren(
-    crear('option', { value: '', textContent: 'De todos' }),
+    crear('option', { value: '', textContent: 'De toda la familia' }),
     ...quienes.map((n) => crear('option', { value: n, textContent: `De ${n}` })));
   $('quien-filtro').value = quienes.includes(elegido) ? elegido : '';
   $('quien-filtro').hidden = quienes.length < 2;
@@ -56,7 +56,9 @@ export function pintar() {
   $('filtros').hidden = !recetas.length;
   $('vacio').hidden = recetas.length > 0;
   $('sin-resultados').hidden = !recetas.length || visibles.length > 0;
-  $('cuenta').textContent = !visibles.length ? '' : visibles.length === 1 ? '1 receta' : `${visibles.length} recetas`;
+  // Sin filtrar no hace falta contarlas: la lista está a la vista.
+  const filtrada = $('buscar').value.trim() || tipo || $('quien-filtro').value;
+  $('cuenta').textContent = !visibles.length || !filtrada ? '' : visibles.length === 1 ? '1 receta' : `${visibles.length} recetas`;
   $('azar').hidden = visibles.length < AZAR_DESDE;
   $('lista').replaceChildren(...visibles.map(tarjeta));
   if (foco) [...$('lista').querySelectorAll('button')].find((b) => b.dataset.id === foco)?.focus();
@@ -85,7 +87,7 @@ export function quitarFiltros() {
 export function iniciarLista({ abrir }) {
   alAbrir = abrir;
   $('tipos').append(...[['', 'tipo-todas', 'Todas'], [FAVORITAS, 'corazon', 'Favoritas'], ...Object.entries(TIPOS).map(([t, i]) => [t, i, t])].map(([valor, ico, texto]) => {
-    const b = crear('button', { type: 'button' }, icono(ico), texto);
+    const b = crear('button', { type: 'button', ariaLabel: texto }, icono(ico), crear('span', { textContent: BREVES[texto] ?? texto }));
     b.dataset.tipo = valor;
     return b;
   }));

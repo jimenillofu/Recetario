@@ -94,14 +94,16 @@ main { padding-block: 1rem 7.5rem; }
 #cat-icono .ico { left: .6rem; width: 1.9rem; height: 1.9rem; stroke: none; }
 .con-icono .ico { position: absolute; left: .85rem; top: 50%; translate: 0 -50%; color: var(--pimenton); pointer-events: none; }
 .con-icono input:not([type="file"]) { margin-top: 0; padding-left: 2.9rem; }
-.chips { display: flex; gap: .5rem; margin-inline: calc(-1 * var(--lado)); padding: .75rem var(--lado); overflow-x: auto; scrollbar-width: none; }
-#tipos { display: contents; }
-.chips button, .chips select { flex: none; width: auto; min-height: 3rem; margin: 0; padding: .3rem .9rem; border: 1.5px solid var(--linea); border-radius: 99px; background: var(--papel); font-weight: 700; white-space: nowrap; }
-.chips select { max-width: 13rem; padding-right: .5rem; field-sizing: content; }
-.chips button .ico { stroke: none; }
-.chips button[data-tipo="favoritas"] .ico { fill: var(--pimenton); }
-.chips button[aria-pressed="true"] { border-color: var(--vino); background: var(--ocre); }
-.cuenta-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 3rem; margin-bottom: .25rem; }
+.tipos { display: flex; gap: .4rem; margin-inline: calc(-1 * var(--lado)); padding: .75rem var(--lado); overflow-x: auto; scrollbar-width: none; }
+.tipos button { flex: 0 0 5.35rem; flex-direction: column; gap: .2rem; min-height: 5.2rem; padding: .4rem .15rem; border-color: var(--linea); font-size: 1.0625rem; line-height: 1.05; }
+.tipos .ico { width: 2.3rem; height: 2.3rem; stroke: none; }
+.tipos button[data-tipo="favoritas"] .ico { fill: var(--pimenton); }
+.tipos button[aria-pressed="true"] { border-color: var(--vino); background: var(--ocre); }
+.elegir { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.elegir > * { flex: 1 1 10.5rem; max-width: 20rem; }
+.elegir select { min-height: 3rem; margin: 0; padding: .3rem .6rem; font-weight: 700; }
+.elegir button { padding-inline: .5rem; }
+#cuenta { margin-bottom: .75rem; }
 
 /* Lista */
 .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 1.4rem 1rem; list-style: none; }
@@ -283,7 +285,8 @@ dialog::backdrop { background: #2b0b08b8; }
 @media (min-width: 820px) {
   .lista { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1.8rem 1.4rem; }
   .lista h3 { font-size: 1.45rem; }
-  .chips { flex-wrap: wrap; }
+  .tipos { flex-wrap: wrap; }
+  .tipos button { flex-basis: 6.2rem; }
 }
 @media (min-width: 1000px) {
   #ver { width: 1040px; }
