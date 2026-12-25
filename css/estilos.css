@@ -56,6 +56,7 @@ h1, h2, h3 { margin: 0; font-family: "Alegreya", Georgia, serif; font-weight: 80
 p { margin: 0; }
 ul, ol { margin: 0; padding: 0; }
 img { display: block; max-width: 100%; }
+img[data-foto]:not([src], .fallida) { opacity: 0; } /* mientras llega se ve solo su hueco, no el texto alternativo */
 small { display: block; font-size: 1.0625rem; font-weight: 400; color: var(--suave); }
 button, input, select, textarea { font: inherit; color: inherit; }
 
@@ -109,12 +110,13 @@ textarea { resize: vertical; line-height: 1.45; field-sizing: content; min-heigh
 .portada h1::before { content: ""; display: block; height: 30px; margin-bottom: .3rem; background: url("../img/adorno.svg") center / 180px 30px no-repeat; }
 .portada h1 span { display: block; margin-top: .25rem; color: var(--pimenton); font: 400 .42em/1.7 var(--a-mano); letter-spacing: 0; }
 .portada button { order: -1; justify-self: end; border-color: #ffffffb0; background: var(--vino); color: #fff; }
+.portada #invitar[hidden] { display: inline-flex !important; visibility: hidden; } /* guarda su sitio: al aparecer no empuja el título */
 .portada img { position: absolute; inset: 0 0 16px; width: 100%; height: calc(100% - 16px); object-fit: cover; }
-.portada.con-foto::before { display: none; }
-.portada.con-foto::after { inset: 0 0 16px; width: auto; scale: none; background: linear-gradient(#2b0b0866, #2b0b081a 40%, #2b0b0866); }
-.portada.con-foto .portada-texto { align-content: space-between; min-height: clamp(17.5rem, 34vw, 25rem); }
-.portada.con-foto h1 { padding: .5rem 1.4rem .4rem; font-size: clamp(2rem, 8vw, 3.2rem); }
-.portada.con-foto h1::before { display: none; }
+.con-foto .portada::before { display: none; }
+.con-foto .portada::after { inset: 0 0 16px; width: auto; scale: none; background: linear-gradient(#2b0b0866, #2b0b081a 40%, #2b0b0866); }
+.con-foto .portada .portada-texto { align-content: space-between; min-height: clamp(17.5rem, 34vw, 25rem); }
+.con-foto .portada h1 { padding: .5rem 1.4rem .4rem; font-size: clamp(2rem, 8vw, 3.2rem); }
+.con-foto .portada h1::before { display: none; }
 
 main { padding-block: 1rem 7.5rem; }
 .cargando { padding-block: 24px; font-size: 1.25rem; }
@@ -156,7 +158,7 @@ body:has(#puerta:not([hidden])) { background: linear-gradient(#fff8ea66, #fff8ea
 .marco { position: relative; display: grid; place-items: center; aspect-ratio: 1.12; border: .42rem solid var(--papel); border-radius: 3px; background: var(--campo, var(--crema)); box-shadow: var(--sombra); rotate: -.7deg; }
 .lista li:nth-child(3n + 2) .marco { rotate: .8deg; }
 .lista li:nth-child(4n + 3) .marco { rotate: .4deg; }
-.marco img { width: 100%; height: 100%; object-fit: cover; }
+.marco img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .marco.azulejo::after { content: ""; position: absolute; inset: .4rem; border: 1.5px solid color-mix(in srgb, var(--grabado) 50%, transparent); }
 .marco.azulejo > .ico { width: 62%; height: auto; aspect-ratio: 1; }
 .marco .corazon { position: absolute; z-index: 1; right: .3rem; top: .3rem; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--papel); box-shadow: var(--sombra); }
@@ -375,8 +377,8 @@ dialog::backdrop { background: #2b0b08b8; }
   #ver:not(.cocinando) .columnas.doble { grid-template-columns: 340px minmax(0, 1fr); column-gap: 2.5rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .portada img, .marco img { animation: aparecer .4s ease-out; }
-  img[data-foto]:not([src]), .pendiente .hueco { animation: esperar 1.4s ease-in-out infinite; }
+  .cargando { animation: aparecer .3s .5s ease-out backwards; } /* si abre enseguida, ni se ve */
+  :is(button, .marco, .hueco):has(> img[data-foto]:not([src], .fallida)), .pendiente .hueco { animation: esperar 1.4s ease-in-out infinite; }
   @keyframes esperar { 50% { background: var(--linea); } }
   .escuchando .ico, .cumplido .ico { animation: latir 1.2s ease-in-out infinite; }
   @keyframes latir { 50% { opacity: .35; } }
