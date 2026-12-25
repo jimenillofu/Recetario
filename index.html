@@ -45,14 +45,12 @@
     <div id="filtros" hidden>
       <label class="con-icono"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#lupa"/></svg>
         <input id="buscar" type="search" enterkeyhint="search" placeholder="Buscar receta o ingrediente" aria-label="Buscar receta o ingrediente"></label>
-      <div class="chips">
+      <div id="tipos" class="tipos" role="group" aria-label="Tipo de receta"></div>
+      <div class="elegir">
         <select id="quien-filtro" aria-label="De quién es la receta"></select>
-        <div id="tipos" role="group" aria-label="Tipo de receta"></div>
+        <button type="button" id="azar">¿Qué hacemos hoy?</button>
       </div>
-      <div class="cuenta-fila">
-        <p id="cuenta" class="suave" role="status"></p>
-        <button type="button" id="azar" class="enlace">¿Qué hacemos hoy?</button>
-      </div>
+      <p id="cuenta" class="suave" role="status"></p>
     </div>
     <div id="vacio" class="vacio" hidden>
       <h2>La mesa está puesta</h2>

@@ -335,7 +335,7 @@ test('atrás cierra la ventana y no sale de la página', async ({ page }) => {
   await expect(page.locator('#ver')).toBeVisible();
   await page.goBack();
   await expect(page.locator('#ver')).toBeHidden();
-  await expect(page.getByText('1 receta', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Caparrones' })).toBeVisible();
   await page.getByRole('button', { name: 'Subir una receta' }).click();
   await page.goBack();
   await expect(page.locator('#formulario')).toBeHidden();
@@ -576,4 +576,17 @@ test('imprimir una receta: con su nombre y sin botones', async ({ page }) => {
   await expect(papel).toBeHidden();
   await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await expect(papel).toBeEmpty();
+});
+
+test('en el móvil se ven varios tipos de receta sin deslizar, y se filtra por persona', async ({ page }) => {
+  const tipos = ['Platos de cuchara', 'Carne y pescado', 'Verduras y huerta', 'Dulces y postres'];
+  tipos.forEach((cat, i) => guardada({ id: `r123456${i}`, titulo: `Receta ${i}`, cat, quien: i ? 'Abuela Carmen' : 'Papá' }));
+  await invitar(page);
+  for (const t of tipos.slice(0, 3)) await expect(page.getByRole('button', { name: t })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#cuenta')).toBeHidden();
+  await page.getByLabel('De quién es la receta').selectOption('Papá');
+  await expect(page.locator('#lista li')).toHaveCount(1);
+  await expect(page.getByText('1 receta', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Todas' }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
