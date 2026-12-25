@@ -12,7 +12,7 @@
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icono-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="fonts/alegreya-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/estilos.css">
 <script type="module" src="js/app.js"></script>
 </head>
@@ -70,6 +70,7 @@
 </main>
 
 <div class="abajo" id="abajo" hidden>
+  <ul id="avisos" class="avisos" aria-label="Avisos en marcha" hidden></ul>
   <button class="principal grande" id="nueva" type="button"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#mas"/></svg>Subir una receta</button>
 </div>
 
@@ -108,24 +109,40 @@
   <div class="barra"><span id="ver-icono" class="sello"></span><h2 id="ver-titulo"></h2>
     <button type="button" id="ver-cerrar"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#x"/></svg>Cerrar</button></div>
   <article class="dentro" id="ver-articulo">
-    <div id="ver-galeria" class="galeria no-cocina">
+    <div class="inicio no-cocina">
+    <div id="ver-galeria" class="galeria">
       <div class="fotos" id="ver-fotos" role="group" aria-label="Fotos de la receta"></div>
       <span id="ver-cuenta" class="contador"></span>
       <div class="tira" id="ver-tira" role="group" aria-label="Todas las fotos"></div>
     </div>
-    <div class="cabecera no-cocina">
+    <div class="ficha">
+    <div class="cabecera">
       <p id="ver-mensaje" role="status"></p>
       <p class="datos"><span id="ver-quien" class="de"></span><span id="ver-tipo" class="etiqueta"></span></p>
     </div>
-    <div class="fila no-cocina">
+    <div class="acciones">
       <button type="button" id="favorita" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#corazon"/></svg>Favorita</button>
       <button type="button" id="compartir"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#compartir"/></svg>Compartir</button>
+      <button type="button" id="imprimir"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#impresora"/></svg>Imprimir</button>
     </div>
-    <button type="button" id="cocinar" class="principal grande no-cocina"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#llama"/></svg>Empezar a cocinar</button>
+    <button type="button" id="cocinar" class="principal grande"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#llama"/></svg>Empezar a cocinar</button>
+    </div>
+    </div>
     <div class="columnas" id="ver-columnas">
-      <section id="ver-ing"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#cesta"/></svg>Ingredientes</h3><ul class="ingredientes"></ul>
+      <section id="ver-ing"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#cesta"/></svg>Ingredientes</h3>
+        <div id="cantidades" class="cantidades no-cocina" role="group" aria-label="Cantidades">
+          <button type="button" data-veces="0.5">Mitad</button>
+          <button type="button" data-veces="1">Normal</button>
+          <button type="button" data-veces="2">Doble</button>
+        </div>
+        <p id="ing-veces" class="veces" role="status"></p>
+        <ul class="ingredientes"></ul>
+        <div id="compra" class="compra no-cocina">
+          <p class="suave">Tacha lo que ya tienes en casa y envía lo que falta.</p>
+          <a class="boton" id="compra-enviar" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#cesta"/></svg>Lista de la compra por WhatsApp</a>
+        </div>
         <button type="button" id="a-pasos" class="principal grande">Ya lo tengo todo, ir a los pasos</button></section>
-      <section id="ver-pas"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#gorro"/></svg>Cómo se hace</h3><ol class="pasos" role="list"></ol></section>
+      <section id="ver-pas"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#gorro"/></svg>Cómo se hace</h3><p id="pas-veces" class="veces"></p><ol class="pasos" role="list"></ol></section>
     </div>
     <section id="ver-historia" class="historia no-cocina"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#libro"/></svg>Su historia</h3><p></p></section>
     <section id="ver-com" class="comentarios no-cocina" hidden>
@@ -160,10 +177,12 @@
       </div>
     </section>
   </article>
+  <div class="pie" id="ver-pie">
   <div class="cocina-barra" id="cocina-barra" hidden>
     <button type="button" id="ir-ing" aria-pressed="false">Ingredientes</button>
     <button type="button" id="ir-pas" aria-pressed="false">Pasos</button>
     <button type="button" id="cocina-fin">Terminar</button>
+  </div>
   </div>
 </dialog>
 
@@ -212,5 +231,6 @@
 </dialog>
 
 <p id="nota" class="nota" role="status" hidden></p>
+<article id="papel"></article>
 </body>
 </html>

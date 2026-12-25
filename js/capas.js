@@ -3,6 +3,14 @@ const pila = []; // ventanas abiertas { dialogo, direccion }, la última es la d
 let volviendo = false; // history.back() pedido por nosotros
 
 const marca = { capa: true };
+const antes = new Map(); // ventana → función que atiende "atrás" y devuelve si ya ha hecho algo
+
+/** Para que "atrás" salga primero de lo que hay dentro de una ventana, sin cerrarla. */
+export function alVolver(dialogo, atender) {
+  antes.set(dialogo, atender);
+  // En Android, "atrás" llega como "cancel", igual que la tecla Escape.
+  dialogo.addEventListener('cancel', (e) => { if (e.target === dialogo && atender()) e.preventDefault(); });
+}
 
 /** Abre una ventana. direccion: la que se ve mientras está abierta. */
 export function abrirCapa(dialogo, direccion = location.pathname) {
@@ -40,7 +48,7 @@ export function iniciarCapas() {
       return;
     }
     if (!encima || history.state?.capa) return;
-    if (encima.dialogo.dataset.ocupada) {
+    if (encima.dialogo.dataset.ocupada || antes.get(encima.dialogo)?.()) {
       history.pushState(marca, '', encima.direccion);
       return;
     }

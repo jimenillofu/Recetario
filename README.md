@@ -38,6 +38,10 @@ La clave se cambia en la hoja, pestaña **Clave**, casilla B1.
 
 Usa el reconocimiento de voz del navegador (`js/dictado.js`): el audio lo procesa el fabricante del navegador (Google en Chrome), no este proyecto. Donde no existe, el botón explica cómo dictar con el teclado.
 
+## Avisos de tiempo
+
+Al cocinar, un paso que dice "35 minutos" ofrece avisar (`js/avisos.js`). El aviso solo suena con la página abierta: por eso la pantalla se queda encendida mientras haya alguno.
+
 ## Desarrollo
 
 Con Node 22 o posterior:
@@ -53,4 +57,4 @@ Las pruebas ejecutan `google/Code.js` sobre un Google simulado en memoria (`test
 
 ## Créditos
 
-Letra [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), con licencia OFL (`fonts/LICENSE.txt`).
+Letras [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) y, en los títulos, [Alegreya](https://github.com/huertatipografica/Alegreya), con licencia OFL (`fonts/LICENSE.txt`).

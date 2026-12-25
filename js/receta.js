@@ -1,10 +1,15 @@
 /** Ventana de una receta: leer, cocinar, compartir y borrar. Los comentarios van en comentarios.js. */
 import * as api from './api.js';
-import { abrirCapa } from './capas.js';
+import { botonesDe, colocarAvisos } from './avisos.js';
+import { multiplicar } from './cantidades.js';
+import { abrirCapa, alVolver } from './capas.js';
 import { abrirComentarios } from './comentarios.js';
 import { TIPOS } from './config.js';
 import { estado, recordar } from './estado.js';
-import { comoTexto, lineas, sinNumero } from './texto.js';
+import { guardarMarcas, marcasDe } from './marcas.js';
+import { encendida } from './pantalla.js';
+import { paraPapel } from './papel.js';
+import { comoTexto, espera, lineas, sinNumero } from './texto.js';
 import { $, copiarTexto, crear, icono, nota } from './dom.js';
 import { comoArchivo, imagen } from './fotos.js';
 import { pintar } from './lista.js';
@@ -13,7 +18,7 @@ import { verFoto } from './visor.js';
 const TIRA_DESDE = 4; // con menos fotos basta con pasar el dedo
 const FOTOS_AL_COMPARTIR = 5;
 let actual = null;
-let pantalla = null; // bloqueo que mantiene la pantalla encendida
+let marcas = { hechas: [], veces: 1 };
 let alturas = {}; // por dónde iba cada lista al cocinar
 let alEditar = () => {};
 
@@ -25,7 +30,53 @@ function cerrar() {
   $('ver').close();
 }
 
-const tarea = (texto) => crear('li', {}, crear('label', {}, crear('input', { type: 'checkbox' }), crear('span', { textContent: texto })));
+/** marca: lo que identifica el renglón, aunque cambie la cantidad que se ve. */
+function tarea(marca, ...contenido) {
+  const casilla = crear('input', { type: 'checkbox', checked: marcas.hechas.includes(marca) });
+  casilla.dataset.marca = marca;
+  return crear('li', {}, crear('label', {}, casilla, crear('span', {}, ...contenido)));
+}
+
+const cocinando = () => $('ver').classList.contains('cocinando');
+const casillas = (donde) => [...$(donde).querySelectorAll('input')];
+
+/** Los ingredientes con la cantidad elegida, y si queda alguna duda. */
+const ingredientes = () => lineas(actual.ing).map((x) => multiplicar(x, marcas.veces));
+const conDuda = (x) => (x.duda ? `${x.texto} (revisa la cantidad)` : x.texto);
+
+function pintarIngredientes() {
+  const lista = ingredientes();
+  const originales = lineas(actual.ing);
+  $('ver-ing').querySelector('ul').replaceChildren(...lista.map((x, i) =>
+    tarea(`ing${i}:${originales[i]}`, x.texto, x.duda ? crear('small', { textContent: 'Revisa la cantidad' }) : null)));
+  $('cantidades').hidden = !originales.some((x) => multiplicar(x, 2).cambia);
+  for (const b of $('cantidades').children) b.setAttribute('aria-pressed', String(Number(b.dataset.veces) === marcas.veces));
+  $('ing-veces').textContent = { 2: 'Cantidades para el doble', 0.5: 'Cantidades para la mitad' }[marcas.veces] ?? '';
+  $('pas-veces').textContent = marcas.veces === 1 ? '' : 'Las cantidades y los tiempos que digan los pasos son los de la receta normal.';
+  pintarCompra();
+}
+
+/** Lo que falta por tachar, listo para WhatsApp. */
+function pintarCompra() {
+  const lista = ingredientes();
+  const falta = casillas('ver-ing').flatMap((c, i) => (c.checked ? [] : [conDuda(lista[i])]));
+  $('compra').hidden = !falta.length;
+  const cuanto = { 2: ' (el doble)', 0.5: ' (la mitad)' }[marcas.veces] ?? '';
+  $('compra-enviar').href = `https://wa.me/?text=${encodeURIComponent(`Lista de la compra para ${actual.titulo}${cuanto}:\n${falta.map((x) => `- ${x}`).join('\n')}`)}`;
+}
+
+function guardarHechas() {
+  marcas.hechas = casillas('ver-columnas').filter((c) => c.checked).map((c) => c.dataset.marca);
+  guardarMarcas(actual.id, marcas);
+}
+
+/** Lo que se ve de la receta, para el papel. */
+const enPapel = () => ({
+  receta: actual,
+  ingredientes: ingredientes().map(conDuda),
+  pasos: lineas(actual.pas).map(sinNumero),
+  veces: marcas.veces,
+});
 
 function contarFotos() {
   const caja = $('ver-fotos');
@@ -61,6 +112,7 @@ export function abrirReceta(id, mensaje = '') {
   if (!r) return false;
   actual = r;
   cocinar(false);
+  marcas = marcasDe(id);
   const ico = TIPOS[r.cat] ?? 'tipo-otra';
   $('ver-icono').replaceChildren(icono(ico));
   $('ver-tipo').replaceChildren(icono(ico), r.cat || 'Otras');
@@ -72,10 +124,15 @@ export function abrirReceta(id, mensaje = '') {
 
   const ing = lineas(r.ing);
   $('ver-ing').hidden = $('ir-ing').hidden = !ing.length;
-  $('ver-ing').querySelector('ul').replaceChildren(...ing.map(tarea));
+  pintarIngredientes();
   const pasos = lineas(r.pas);
   $('ver-pas').hidden = $('ir-pas').hidden = !pasos.length;
-  $('ver-pas').querySelector('ol').replaceChildren(...pasos.map((x) => tarea(sinNumero(x))));
+  $('ver-pas').querySelector('ol').replaceChildren(...pasos.map((x, i) => {
+    const li = tarea(`pas${i}:${x}`, sinNumero(x));
+    const botones = botonesDe(r, i + 1, x);
+    if (botones.length) li.append(crear('div', { className: 'fila avisar-fila' }, ...botones));
+    return li;
+  }));
   $('a-pasos').hidden = !pasos.length;
   $('ver-columnas').classList.toggle('doble', Boolean(ing.length && pasos.length));
   $('cocinar').hidden = !ing.length && !pasos.length;
@@ -85,19 +142,11 @@ export function abrirReceta(id, mensaje = '') {
   $('seguro').hidden = true;
   $('ver-mensaje').textContent = mensaje;
   abrirCapa($('ver'), ruta(id));
+  colocarAvisos();
+  paraPapel(enPapel);
   $('ver').scrollTop = 0;
   contarFotos();
   return true;
-}
-
-async function encender(si) {
-  try {
-    if (si) pantalla = await navigator.wakeLock.request('screen');
-    else await pantalla?.release();
-  } catch {
-    // El navegador no lo permite: queda la letra grande.
-  }
-  if (!si) pantalla = null;
 }
 
 /** Cocinando se ve una sola lista: ingredientes o pasos. Cada una recuerda por dónde iba. */
@@ -112,18 +161,30 @@ function verLista(cual) {
 
 /** Solo ingredientes y pasos, en grande, para tocar con las manos sucias. */
 function cocinar(si) {
-  if ($('ver').classList.contains('cocinando') === si) return;
+  if (cocinando() === si) return;
   $('ver').classList.toggle('cocinando', si);
   $('cocina-barra').hidden = !si;
   delete $('ver').dataset.lista;
   alturas = {};
   if (si) verLista($('ver-ing').hidden ? 'pas' : 'ing');
   else $('ver').scrollTop = 0;
-  encender(si);
+  encendida('cocina', si);
   if (si) $('cocina-fin').focus({ preventScroll: true });
 }
 
-const espera = (ms) => new Promise((si) => { setTimeout(si, ms, []); });
+/** Al terminar todos los pasos se quitan las marcas: la próxima vez se empieza de nuevo. */
+function dejarDeCocinar() {
+  if (!cocinando()) return false;
+  const pasos = casillas('ver-pas');
+  if (pasos.length && pasos.every((c) => c.checked)) {
+    for (const c of casillas('ver-columnas')) c.checked = false;
+    guardarHechas();
+    pintarCompra();
+  }
+  cocinar(false);
+  $('cocinar').focus({ preventScroll: true });
+  return true;
+}
 
 async function compartir() {
   const r = actual;
@@ -134,7 +195,7 @@ async function compartir() {
       // El permiso para compartir caduca a los pocos segundos: si las fotos tardan, van solo las letras.
       const archivos = await Promise.race([
         Promise.all(r.fotos.slice(0, FOTOS_AL_COMPARTIR).map((f, i) => comoArchivo(f, `${r.titulo} ${i + 1}.jpg`))).catch(() => []),
-        espera(3000),
+        espera(3000, []),
       ]);
       if (archivos.length && navigator.canShare?.({ files: archivos })) datos.files = archivos;
       await navigator.share(datos);
@@ -169,11 +230,23 @@ export function iniciarReceta({ editar }) {
     if ($('ver').open) return; // se ha vuelto a abrir mientras tanto
     actual = null;
     cocinar(false);
+    paraPapel(null);
+    colocarAvisos();
     if (location.hash) history.replaceState(history.state, '', location.pathname);
   });
   $('ver-cerrar').addEventListener('click', cerrar);
   $('cocinar').addEventListener('click', () => cocinar(true));
-  $('cocina-fin').addEventListener('click', () => { cocinar(false); $('cocinar').focus(); });
+  $('cocina-fin').addEventListener('click', dejarDeCocinar);
+  alVolver($('ver'), dejarDeCocinar);
+  $('ver-columnas').addEventListener('change', () => { guardarHechas(); pintarCompra(); });
+  $('cantidades').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    marcas.veces = Number(b.dataset.veces);
+    guardarMarcas(actual.id, marcas);
+    pintarIngredientes();
+    paraPapel(enPapel);
+  });
   $('ir-ing').addEventListener('click', () => verLista('ing'));
   $('ir-pas').addEventListener('click', () => verLista('pas'));
   $('a-pasos').addEventListener('click', () => { verLista('pas'); $('ir-pas').focus({ preventScroll: true }); });
@@ -194,8 +267,4 @@ export function iniciarReceta({ editar }) {
   $('borrar-no').addEventListener('click', () => { $('seguro').hidden = true; $('borrar').focus(); });
   $('borrar-si').addEventListener('click', borrar);
   $('ver-fotos').addEventListener('scroll', contarFotos, { passive: true });
-  document.addEventListener('visibilitychange', () => {
-    // El sistema suelta el bloqueo al salir de la página: se vuelve a pedir al regresar.
-    if (!document.hidden && $('ver').classList.contains('cocinando')) encender(true);
-  });
 }

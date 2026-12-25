@@ -442,11 +442,138 @@ test('en tablet la barra de la receta va arriba y el nombre junto a su icono', a
     await page.setViewportSize({ width, height });
     for (const cocinando of [false, true]) {
       if (cocinando) await page.getByRole('button', { name: 'Empezar a cocinar' }).click();
-      const [icono, nombre, cerrar] = await Promise.all(['#ver-icono', '#ver-titulo', '#ver-cerrar'].map((x) => page.locator(x).boundingBox()));
+      const [icono, nombre] = await Promise.all(['#ver-icono', '#ver-titulo'].map((x) => page.locator(x).boundingBox()));
       expect(icono.y).toBeLessThan(20);
       expect(nombre.x - (icono.x + icono.width)).toBeLessThan(20);
-      expect(cerrar.x).toBeGreaterThan(nombre.x + 100);
+      if (cocinando) await expect(page.locator('#ver-cerrar')).toBeHidden(); // solo "Terminar"
+      else expect((await page.locator('#ver-cerrar').boundingBox()).x).toBeGreaterThan(nombre.x + 100);
       if (cocinando) await page.getByRole('button', { name: 'Terminar' }).click();
     }
   }
+});
+
+/** Una receta ya guardada, sin pasar por el formulario. */
+const guardada = (x = {}) => google.pedir('guardar', {
+  id: 'r1234567', titulo: 'Patatas a la riojana', quien: 'Abuela', cat: 'Platos de cuchara', hist: '', fotos: [],
+  ing: '1 kg de patatas\n1 chorizo\nSal', pas: 'Cascar\nCocer 35 minutos\nReposar 10 minutos', ...x,
+});
+
+test('cocinando, atrás vuelve a la receta y lo tachado sigue ahí', async ({ page }) => {
+  guardada();
+  await invitar(page);
+  await page.locator('#lista button').click();
+  await page.getByRole('button', { name: 'Empezar a cocinar' }).click();
+  await page.getByText('1 chorizo').click();
+  await page.getByRole('button', { name: 'Pasos', exact: true }).click();
+  await page.getByText('Cascar').click();
+  await page.goBack();
+  await expect(page.locator('#ver')).toBeVisible();
+  await expect(page.locator('#ver')).not.toHaveClass(/cocinando/);
+  await page.getByRole('button', { name: 'Empezar a cocinar' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#ver')).toBeVisible();
+  await expect(page.locator('#ver')).not.toHaveClass(/cocinando/);
+  await page.goBack();
+  await expect(page.locator('#ver')).toBeHidden();
+  await page.waitForFunction(() => !history.state);
+
+  await page.reload(); // Android cierra la página a menudo
+  await page.locator('#lista button').click();
+  await expect(page.getByRole('checkbox', { name: '1 chorizo' })).toBeChecked();
+  await page.getByRole('button', { name: 'Empezar a cocinar' }).click();
+  await page.getByRole('button', { name: 'Pasos', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: 'Cascar' })).toBeChecked();
+  await page.getByText('Cocer 35 minutos').click();
+  await page.getByText('Reposar 10 minutos').click();
+  await page.getByRole('button', { name: 'Terminar' }).click(); // todo hecho: la próxima vez, de nuevo
+  await expect(page.locator('#ver :checked')).toHaveCount(0);
+});
+
+test('avisos de tiempo: cuentan, avisan y siguen al recargar', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.pitidos = 0;
+    const { start } = OscillatorNode.prototype;
+    OscillatorNode.prototype.start = function (...x) { window.pitidos++; return start.apply(this, x); };
+  });
+  await page.clock.install();
+  guardada();
+  await invitar(page);
+  await page.locator('#lista button').click();
+  await expect(page.getByRole('button', { name: /^Avisar/ })).toHaveCount(0); // solo cocinando
+  await page.getByRole('button', { name: 'Empezar a cocinar' }).click();
+  await page.getByRole('button', { name: 'Ya lo tengo todo' }).click();
+  await page.getByRole('button', { name: 'Avisar en 35 minutos' }).click();
+  await page.getByRole('button', { name: 'Avisar en 10 minutos' }).click();
+  await expect(page.getByRole('button', { name: 'Aviso puesto' })).toHaveCount(2);
+  await page.clock.runFor(5 * 60_000);
+  await expect(page.locator('#avisos')).toContainText(/(30:00|29:59)/);
+  expect(await page.evaluate(() => window.pitidos)).toBe(0);
+  await page.clock.runFor(5 * 60_000 + 1000);
+  await expect(page.getByText('¡Tiempo! Paso 3: Patatas a la riojana')).toBeVisible();
+  expect(await page.evaluate(() => window.pitidos)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Vale' }).click();
+  await expect(page.locator('#avisos li')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Terminar' }).click();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await expect(page.locator('#abajo #avisos li')).toBeVisible();
+  await page.clock.runFor(100);
+  await page.waitForFunction(() => !history.state);
+  await page.reload();
+  await expect(page.locator('#avisos li')).toContainText('Paso 2');
+  await page.getByRole('button', { name: 'Subir una receta' }).click();
+  await page.clock.runFor(26 * 60_000);
+  await expect(page.locator('#formulario').getByText('¡Tiempo! Paso 2')).toHaveCount(1); // también con otra ventana encima
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.getByRole('button', { name: 'Vale' }).click();
+  await expect(page.locator('#avisos')).toBeHidden();
+});
+
+test('doble y mitad, y la lista de la compra con lo que falta', async ({ page }) => {
+  guardada();
+  await invitar(page);
+  await page.locator('#lista button').click();
+  const compra = async () => decodeURIComponent((await page.getByRole('link', { name: 'Lista de la compra' }).getAttribute('href')).split('text=')[1]);
+  expect(await compra()).toBe('Lista de la compra para Patatas a la riojana:\n- 1 kg de patatas\n- 1 chorizo\n- Sal');
+  await page.getByText('Sal', { exact: true }).click();
+  await page.getByRole('button', { name: 'Doble' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Sal' })).toBeChecked(); // lo tachado no se pierde
+  expect(await compra()).toBe('Lista de la compra para Patatas a la riojana (el doble):\n- 2 kg de patatas\n- 2 chorizos');
+  await page.getByRole('button', { name: 'Empezar a cocinar' }).click();
+  await expect(page.getByText('Cantidades para el doble')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mitad' })).toBeHidden();
+  await page.getByRole('button', { name: 'Terminar' }).click();
+  await page.getByRole('button', { name: 'Mitad' }).click();
+  await expect(page.locator('#ver-ing')).toContainText('½ kg de patatas');
+  await page.getByRole('button', { name: 'Normal' }).click();
+  await page.getByText('1 kg de patatas').click();
+  await page.getByText('1 chorizo').click();
+  await expect(page.getByRole('link', { name: 'Lista de la compra' })).toBeHidden();
+});
+
+test('sin cantidades no se ofrece el doble', async ({ page }) => {
+  guardada({ ing: 'Patatas\nSal' });
+  await invitar(page);
+  await page.locator('#lista button').click();
+  await expect(page.getByRole('button', { name: 'Doble' })).toBeHidden();
+});
+
+test('imprimir una receta: con su nombre y sin botones', async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => { window.impresa = true; }; });
+  await invitar(page);
+  await subir(page, 'Patatas <b>a la riojana</b>', true);
+  await page.getByRole('button', { name: 'Imprimir' }).click();
+  await page.waitForFunction(() => window.impresa);
+  await page.emulateMedia({ media: 'print' });
+  const papel = page.locator('#papel');
+  await expect(papel.getByRole('heading', { name: 'Patatas <b>a la riojana</b>' })).toBeVisible();
+  await expect(papel.getByText('Chorizo')).toBeVisible();
+  await expect(papel.getByText('Cascar')).toBeVisible();
+  expect(await papel.locator('img').evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('#ver')).toBeHidden();
+  await expect(page.locator('#portada')).toBeHidden();
+  await page.emulateMedia({ media: null });
+  await expect(papel).toBeHidden();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await expect(papel).toBeEmpty();
 });

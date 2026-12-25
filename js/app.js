@@ -10,6 +10,8 @@ import { abrirCapa, iniciarCapas } from './capas.js';
 import { iniciarVisor } from './visor.js';
 import { iniciarTeclado } from './teclado.js';
 import { iniciarCopia } from './copia.js';
+import { iniciarAvisos } from './avisos.js';
+import { iniciarPapel } from './papel.js';
 
 const REFRESCO = 30_000;
 let ultima = 0;
@@ -120,6 +122,8 @@ async function arrancar() {
   $('familia-cerrar').addEventListener('click', () => $('familia').close());
   $('reintentar').addEventListener('click', () => { mostrar('cargando'); $('cargando').textContent = 'Abriendo el recetario…'; actualizar(); });
   iniciarCopia();
+  iniciarAvisos();
+  iniciarPapel();
   $('puerta').addEventListener('submit', entrar);
   $('portada-archivo').addEventListener('change', cambiarPortada);
   $('copiar-enlace').addEventListener('click', async () => {

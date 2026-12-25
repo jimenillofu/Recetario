@@ -1,5 +1,8 @@
 /** Funciones de texto sin dependencias del navegador (se prueban en tests/unidad.test.js). */
 
+/** Resuelve con `con` al cabo de un rato. */
+export const espera = (ms, con) => new Promise((si) => { setTimeout(si, ms, con); });
+
 export const lineas = (texto) => String(texto ?? '').split('\n').map((x) => x.trim()).filter(Boolean);
 
 /** Quita la numeración que la gente escribe a mano: "1. Cocer" → "Cocer". */
