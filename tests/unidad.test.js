@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { enTiempo, minutosDe, multiplicar } from '../js/cantidades.js';
 import { comoTabla, comoTexto, escapar, filtrar, lineas, nombres, sinNumero, unirDictado } from '../js/texto.js';
 import { crearGoogle } from './google-falso.js';
@@ -208,4 +209,13 @@ test('tiempos que se nombran en los pasos', () => {
   };
   for (const [paso, minutos] of Object.entries(casos)) assert.deepEqual(minutosDe(paso), minutos, paso);
   assert.deepEqual([1, 35, 60, 90, 75, 120].map(enTiempo), ['1 minuto', '35 minutos', '1 hora', '1 hora y media', '1 hora y 15 minutos', '2 horas']);
+});
+
+test('todos los módulos se guardan para ver la página sin conexión y se piden desde el principio', () => {
+  const leer = (x) => readFileSync(new URL(`../${x}`, import.meta.url), 'utf8');
+  const modulos = readdirSync(new URL('../js', import.meta.url)).map((x) => x.replace('.js', ''));
+  const guardados = /\.\.\.\[(.*?)\]\.map/.exec(leer('sw.js'))[1].match(/\w+/g);
+  const pedidos = [...leer('index.html').matchAll(/(?:src|href)="js\/(\w+)\.js"/g)].map((m) => m[1]);
+  assert.deepEqual(guardados.sort(), modulos.sort());
+  assert.deepEqual(pedidos.sort(), modulos);
 });

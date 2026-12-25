@@ -3,7 +3,7 @@ import { BREVES, TIPOS } from './config.js';
 import { estado } from './estado.js';
 import { filtrar, nombres } from './texto.js';
 import { $, azulejo, crear, icono } from './dom.js';
-import { imagen, urlDe } from './fotos.js';
+import { imagen, mostrar, urlDe } from './fotos.js';
 
 const FAVORITAS = 'favoritas';
 const AZAR_DESDE = 3; // con menos recetas no tiene gracia
@@ -11,19 +11,27 @@ let tipo = '';
 let visibles = [];
 let alAbrir = () => {};
 let portadaPuesta = '';
+let tarjetas = new Map(); // id → { li, aspecto, foto, img }: las que no cambian no se rehacen, y sus fotos no parpadean
 
 function tarjeta(r) {
   const n = r.comentarios?.length ?? 0;
-  const marco = r.fotos[0]
-    ? crear('span', { className: 'marco' }, imagen(r.fotos[0], { mini: true }))
+  const favorita = estado.favoritas.includes(r.id);
+  const [foto] = r.fotos;
+  const aspecto = JSON.stringify([r.titulo, r.quien, r.cat, foto, n, favorita]);
+  let anterior = tarjetas.get(r.id);
+  if (anterior?.img?.classList.contains('fallida')) anterior = null; // se vuelve a pedir
+  if (anterior?.aspecto === aspecto) return anterior;
+  const img = !foto ? null : anterior?.foto === foto ? anterior.img : imagen(foto, { mini: true });
+  const marco = img
+    ? crear('span', { className: 'marco' }, img)
     : azulejo(TIPOS[r.cat] ?? 'tipo-otra', 'marco');
   const boton = crear('button', { type: 'button' }, marco,
     crear('h3', { textContent: r.titulo }),
     crear('span', { className: r.quien ? 'de' : 'suave' }, r.quien ? `De ${r.quien}` : r.cat),
     n ? crear('span', { className: 'suave cuantos' }, icono('bocadillo'), n === 1 ? '1 comentario' : `${n} comentarios`) : null);
-  if (estado.favoritas.includes(r.id)) marco.append(crear('span', { className: 'corazon', role: 'img', ariaLabel: 'Favorita' }, icono('corazon')));
+  if (favorita) marco.append(crear('span', { className: 'corazon', role: 'img', ariaLabel: 'Favorita' }, icono('corazon')));
   boton.dataset.id = r.id;
-  return crear('li', {}, boton);
+  return { li: crear('li', {}, boton), aspecto, foto, img };
 }
 
 /** Solo se ofrecen los tipos que tienen alguna receta. */
@@ -60,21 +68,29 @@ export function pintar() {
   const filtrada = $('buscar').value.trim() || tipo || $('quien-filtro').value;
   $('cuenta').textContent = !visibles.length || !filtrada ? '' : visibles.length === 1 ? '1 receta' : `${visibles.length} recetas`;
   $('azar').hidden = visibles.length < AZAR_DESDE;
-  $('lista').replaceChildren(...visibles.map(tarjeta));
-  if (foco) [...$('lista').querySelectorAll('button')].find((b) => b.dataset.id === foco)?.focus();
+  tarjetas = new Map(recetas.map((r) => [r.id, tarjeta(r)]));
+  const nuevas = visibles.map((r) => tarjetas.get(r.id).li);
+  const puestas = $('lista').children;
+  if (nuevas.length !== puestas.length || nuevas.some((li, i) => li !== puestas[i])) $('lista').replaceChildren(...nuevas);
+  if (foco && document.activeElement?.dataset?.id !== foco) [...$('lista').querySelectorAll('button')].find((b) => b.dataset.id === foco)?.focus();
   ponerPortada();
 }
 
 async function ponerPortada() {
-  if (estado.portada === portadaPuesta) return;
-  portadaPuesta = estado.portada;
+  const { portada } = estado;
+  if (portada === portadaPuesta) return;
+  portadaPuesta = portada;
   const img = $('portada-foto');
+  // El sitio se guarda ya; la foto llega después sobre la tela, sin mover nada.
+  document.documentElement.classList.toggle('con-foto', Boolean(portada));
+  if (!portada) {
+    img.hidden = true;
+    return;
+  }
   try {
-    if (portadaPuesta) img.src = await urlDe(portadaPuesta);
-    img.hidden = !portadaPuesta;
-    $('portada').classList.toggle('con-foto', Boolean(portadaPuesta));
+    await mostrar(img, await urlDe(portada), () => portadaPuesta === portada);
   } catch {
-    portadaPuesta = '';
+    if (portadaPuesta === portada) portadaPuesta = ''; // se volverá a intentar
   }
 }
 

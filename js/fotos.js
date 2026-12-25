@@ -7,6 +7,7 @@ import * as api from './api.js';
 const DEPOSITO = 'recetario-fotos';
 const TANDA_MINI = 3; // peticiones cortas y a la vez: Google prepara las fotos de una en una
 const urls = new Map(); // clave → promesa de URL
+const listas = new Map(); // clave → URL que ya se puede poner sin esperar
 let cola = [];
 let reloj = 0;
 
@@ -65,12 +66,26 @@ export function urlDe(foto, mini = false) {
         blob = await delServicio(foto, mini);
         await alDispositivo(k, blob);
       }
-      return URL.createObjectURL(blob);
+      const url = URL.createObjectURL(blob);
+      listas.set(k, url);
+      return url;
     })();
     promesa.catch(() => urls.delete(k)); // si falla, se podrá reintentar
     urls.set(k, promesa);
   }
   return urls.get(k);
+}
+
+/** Pone la foto cuando ya está lista para pintarse: ni hueco en blanco ni foto a trozos. La primera entra poco a poco. */
+export async function mostrar(img, url, vale = () => true) {
+  const previa = new Image();
+  previa.src = url;
+  await previa.decode().catch(() => {});
+  if (!vale()) return;
+  const primera = !img.hasAttribute('src');
+  img.src = url;
+  img.hidden = false;
+  if (primera && !matchMedia('(prefers-reduced-motion: reduce)').matches) img.animate({ opacity: [0, 1] }, { duration: 300, easing: 'ease-out' });
 }
 
 const vigia = new IntersectionObserver((entradas) => {
@@ -80,23 +95,26 @@ const vigia = new IntersectionObserver((entradas) => {
     const { foto, mini } = target.dataset;
     if (mini !== '1') {
       // Mientras llega la grande se ve la pequeña, que casi siempre está ya en el dispositivo.
-      urlDe(foto, true).then((u) => { if (!target.src) target.src = u; }, () => {});
+      urlDe(foto, true).then((u) => mostrar(target, u, () => !target.hasAttribute('src')), () => {});
     }
     urlDe(foto, mini === '1').then(
-      (u) => { target.src = u; },
-      () => { target.alt = 'No se pudo cargar la foto'; },
+      (u) => mostrar(target, u),
+      () => { target.alt = 'No se pudo cargar la foto'; target.classList.add('fallida'); },
     );
   }
 }, { rootMargin: '300px' });
 
-/** Imagen que se carga sola al acercarse a la pantalla. */
+/** Imagen que se carga sola al acercarse a la pantalla. Si ya se ha visto antes, sale puesta. */
 export function imagen(foto, { mini = false, alt = '' } = {}) {
   const img = document.createElement('img');
   img.alt = alt;
-  img.decoding = 'async';
+  img.decoding = 'sync'; // con "async", al cambiar la pequeña por la grande hay un parpadeo
   img.dataset.foto = foto;
   img.dataset.mini = mini ? '1' : '0';
-  vigia.observe(img);
+  const puesta = listas.get(clave(foto, mini));
+  const provisional = puesta ?? listas.get(clave(foto, true));
+  if (provisional) img.src = provisional;
+  if (!puesta) vigia.observe(img);
   return img;
 }
 

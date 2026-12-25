@@ -10,7 +10,8 @@ Página estática (HTML, CSS y módulos ES, sin compilación) publicada en GitHu
 - Las ventanas se abren con `abrirCapa` (`js/capas.js`), para que "atrás" las cierre.
 - Todo en español: textos, nombres en el código y mensajes de commit.
 - El texto de la familia entra siempre como texto (`textContent`, `crear`), nunca como HTML.
-- Sin dependencias en la página. Un módulo nuevo se añade también a la lista de `sw.js`.
+- Sin dependencias en la página. Un módulo nuevo se añade también a la lista de `sw.js` y a los `modulepreload` de `index.html`.
+- Nada salta ni parpadea al cargar: lo que tarda guarda su sitio, las fotos se ponen con `imagen` o `mostrar` (`js/fotos.js`) y la lista solo rehace las tarjetas que cambian.
 - Trabaja en una rama y abre un pull request. Lo que llega a `main` se publica solo.
 
 ## Comprobar

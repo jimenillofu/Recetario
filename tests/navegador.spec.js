@@ -105,7 +105,7 @@ test('portada y copias', async ({ page }) => {
   await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await page.getByRole('button', { name: 'Invitar', exact: true }).click();
   await page.getByLabel('Cambiar foto').setInputFiles(FOTO);
-  await expect(page.locator('#portada')).toHaveClass(/con-foto/);
+  await expect(page.locator('html')).toHaveClass(/con-foto/);
   await page.getByRole('button', { name: 'Invitar', exact: true }).click();
   for (const [boton, nombre] of [['Libro con fotos', /\.html$/], ['Tabla para Excel', /\.csv$/]]) {
     const descarga = page.waitForEvent('download');
@@ -613,4 +613,63 @@ test('la historia corta va en letra de cuaderno y la larga, en la normal', async
     await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
     await page.waitForFunction(() => !history.state);
   }
+});
+
+test('al refrescar, filtrar o marcar favorita las fotos no parpadean', async ({ page }) => {
+  await invitar(page);
+  await subir(page, 'Caparrones', true);
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.waitForFunction(() => !history.state); // ya ha vuelto a la lista
+  await page.reload();
+  const foto = page.locator('#lista .marco img');
+  await expect(foto).toHaveAttribute('src', /^blob:/);
+  await foto.evaluate((e) => { e.laMisma = true; });
+  const refresco = page.waitForResponse('https://script.google.com/**');
+  await page.evaluate(() => {
+    const ahora = Date.now;
+    Date.now = () => ahora() + 60_000;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await refresco;
+  await page.getByLabel('Buscar receta').fill('bacalao');
+  await expect(foto).toHaveCount(0);
+  await page.getByLabel('Buscar receta').fill('');
+  await page.locator('#lista button').click();
+  await page.getByRole('button', { name: 'Favorita', exact: true }).click();
+  await expect(page.locator('#lista .corazon')).toHaveCount(1);
+  expect(await foto.evaluate((e) => e.laMisma === true && e.src.startsWith('blob:'))).toBe(true);
+});
+
+test('una foto vertical no estira su marco', async ({ page }) => {
+  await invitar(page);
+  await subir(page, 'Caparrones', true);
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  const forma = await page.locator('#lista .marco').evaluate(async (marco) => {
+    const lienzo = Object.assign(document.createElement('canvas'), { width: 100, height: 400 });
+    const img = marco.querySelector('img');
+    img.src = lienzo.toDataURL();
+    await img.decode();
+    return marco.offsetWidth / marco.offsetHeight;
+  });
+  expect(forma).toBeCloseTo(1.12, 1);
+});
+
+test('al volver a entrar, la portada con foto tiene su sitio desde el principio', async ({ page, context }) => {
+  await invitar(page);
+  await page.getByRole('button', { name: 'Invitar', exact: true }).click();
+  await page.getByLabel('Cambiar foto').setInputFiles(FOTO);
+  await expect(page.locator('#portada-foto')).toBeVisible();
+  const alto = () => page.locator('#portada').evaluate((e) => e.offsetHeight);
+  const final = await alto();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  let soltar;
+  const espera = new Promise((si) => { soltar = si; });
+  await context.route('**/js/app.js', async (r) => { await espera; await r.fallback(); });
+  await page.reload({ waitUntil: 'commit' });
+  await expect(page.locator('#cargando')).toBeVisible();
+  await expect(page.locator('#sala')).toBeHidden();
+  expect(await alto()).toBe(final);
+  soltar();
+  await expect(page.locator('#portada-foto')).toBeVisible();
+  expect(await alto()).toBe(final);
 });
