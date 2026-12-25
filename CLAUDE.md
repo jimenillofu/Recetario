@@ -6,7 +6,7 @@ Página estática (HTML, CSS y módulos ES, sin compilación) publicada en GitHu
 
 - El repositorio es **público**: nunca subas la clave familiar, recetas ni fotos de la familia.
 - La usan abuelas y tíos desde el móvil: letra grande, botones con texto, pocas opciones por pantalla. Siempre en claro.
-- Estética de libro de cocina riojano y rústico: tapa de tela con etiqueta, papel, fotos con borde blanco, grabados sobre azulejo (`azulejo` en `js/dom.js`). La letra de cuaderno (`--a-mano`), solo para nombres e historias cortas. Adornos sí, pero sin más opciones en pantalla. Los colores están en `:root` de `css/estilos.css`. Un solo botón rojo por pantalla; vino para barras y nombres; ocre para lo elegido; verde hoja para lo hecho y los avisos.
+- Estética de libro de cocina riojano y rústico: tapa de tela con etiqueta, papel, fotos con borde blanco, grabados sobre azulejo (`azulejo` en `js/dom.js`). La letra de cuaderno (`--a-mano`), solo para nombres y para historias y notas cortas (`A_MANO` en `js/config.js`). La página de una receta se gasta con las notas que recibe (`desgaste` en `js/comentarios.js`): las manchas, nunca sobre el texto. Los comentarios se llaman "notas" en pantalla. Adornos sí, pero sin más opciones en pantalla. Los colores están en `:root` de `css/estilos.css`. Un solo botón rojo por pantalla; vino para barras y nombres; ocre para lo elegido; verde hoja para lo hecho y los avisos.
 - Las ventanas se abren con `abrirCapa` (`js/capas.js`), para que "atrás" las cierre.
 - Todo en español: textos, nombres en el código y mensajes de commit.
 - El texto de la familia entra siempre como texto (`textContent`, `crear`), nunca como HTML.

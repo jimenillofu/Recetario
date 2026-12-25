@@ -4,7 +4,7 @@ import { botonesDe, colocarAvisos } from './avisos.js';
 import { multiplicar } from './cantidades.js';
 import { abrirCapa, alVolver } from './capas.js';
 import { abrirComentarios } from './comentarios.js';
-import { TIPOS } from './config.js';
+import { A_MANO, TIPOS } from './config.js';
 import { estado, recordar } from './estado.js';
 import { guardarMarcas, marcasDe } from './marcas.js';
 import { encendida } from './pantalla.js';
@@ -17,7 +17,6 @@ import { verFoto } from './visor.js';
 
 const TIRA_DESDE = 4; // con menos fotos basta con pasar el dedo
 const FOTOS_AL_COMPARTIR = 5;
-const A_MANO = 280; // una historia más larga cansa en letra de cuaderno
 let actual = null;
 let marcas = { hechas: [], veces: 1 };
 let alturas = {}; // por dónde iba cada lista al cocinar
@@ -116,13 +115,14 @@ export function abrirReceta(id, mensaje = '') {
   cocinar(false);
   marcas = marcasDe(id);
   const ico = TIPOS[r.cat] ?? 'tipo-otra';
-  for (const [donde, clase] of [['ver-icono', 'sello '], ['ver-tipo-icono', ''], ['ver-lamina', 'lamina marco ']]) {
+  for (const [donde, clase] of [['ver-icono', 'sello '], ['ver-lamina', 'lamina marco ']]) {
     $(donde).className = `${clase}azulejo ${ico}`;
     $(donde).replaceChildren(icono(ico));
   }
-  $('ver-tipo').textContent = r.cat || 'Otras';
-  $('ver-titulo').textContent = r.titulo;
-  $('ver-quien').textContent = r.quien ? `Receta de ${r.quien}` : '';
+  // Como en un libro: arriba, el capítulo; el nombre, en la página. Al cocinar, el nombre pasa a la barra.
+  $('ver-capitulo').textContent = r.cat && r.cat !== 'Otras' ? r.cat : 'Otras recetas';
+  $('ver-titulo').textContent = $('ver-nombre').textContent = r.titulo;
+  $('ver-quien').textContent = r.quien ? `De ${r.quien}` : '';
   ponerFotos(r);
   $('ver-historia').hidden = !r.hist;
   $('ver-historia').querySelector('p').textContent = r.hist;

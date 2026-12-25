@@ -74,7 +74,7 @@ export function comoTabla(recetas) {
     return `"${t.replaceAll('"', '""')}"`;
   };
   const filas = [
-    ['Receta', 'De quién', 'Tipo', 'Ingredientes', 'Cómo se hace', 'Historia o truco', 'Número de fotos', 'Fecha', 'Comentarios'],
+    ['Receta', 'De quién', 'Tipo', 'Ingredientes', 'Cómo se hace', 'Historia o truco', 'Número de fotos', 'Fecha', 'Notas de la familia'],
     ...porTitulo(recetas).map((r) => [r.titulo, r.quien, r.cat, r.ing, r.pas, r.hist, r.fotos.length, r.creada, comentariosEnTexto(r).join('\n')]),
   ];
   return `\ufeff${filas.map((f) => f.map(celda).join(';')).join('\r\n')}`;

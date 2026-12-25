@@ -148,15 +148,15 @@ test('la cámara se abre directamente en el móvil', async ({ page, isMobile }) 
 test('comentar con foto, ampliarla y borrar el comentario', async ({ page }) => {
   await invitar(page);
   await subir(page, 'Caparrones');
-  await page.getByRole('button', { name: 'Escribir un comentario' }).click();
-  await page.getByRole('button', { name: 'Enviar comentario' }).click();
+  await page.getByRole('button', { name: 'Escribir una nota' }).click();
+  await page.getByRole('button', { name: 'Enviar nota' }).click();
   await expect(page.getByText('Escribe algo o añade una foto.')).toBeVisible();
-  await page.getByLabel('Tu comentario').fill('Me salieron <b>buenísimos</b>');
+  await page.getByLabel('Tu nota').fill('Me salieron <b>buenísimos</b>');
   await page.getByLabel('Tu nombre').fill('Tía Ana');
   await page.locator('#com-fotos').getByLabel('Elegir fotos').setInputFiles(FOTO);
   await expect(page.locator('#com-fotos').getByAltText('Foto 1')).toHaveAttribute('src', /^blob:/);
-  await page.getByRole('button', { name: 'Enviar comentario' }).click();
-  await expect(page.getByText('Comentario enviado.')).toBeVisible();
+  await page.getByRole('button', { name: 'Enviar nota' }).click();
+  await expect(page.getByText('Nota enviada.')).toBeVisible();
   await expect(page.getByText('Me salieron <b>buenísimos</b>')).toBeVisible();
   await page.screenshot({ path: `test-results/comentario-${page.viewportSize().width}.png` });
   const foto = page.getByRole('button', { name: /Foto 1 de.*Tía Ana/ });
@@ -167,15 +167,15 @@ test('comentar con foto, ampliarla y borrar el comentario', async ({ page }) => 
   await expect(page.locator('#ver')).toBeVisible();
 
   await page.reload();
-  await expect(page.locator('#lista')).toContainText('1 comentario'); // la receta se vuelve a abrir sola
+  await expect(page.locator('#lista')).toContainText('1 nota'); // la receta se vuelve a abrir sola
   await expect(page.locator('#com-lista li')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Escribir un comentario' }).click();
+  await page.getByRole('button', { name: 'Escribir una nota' }).click();
   await expect(page.getByLabel('Tu nombre')).toHaveValue('Tía Ana');
   await page.locator('#com-form').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/escribir-${page.viewportSize().width}.png` });
-  await page.getByRole('button', { name: 'Borrar el comentario de Tía Ana' }).click();
+  await page.getByRole('button', { name: 'Borrar la nota de Tía Ana' }).click();
   await page.locator('#com-lista').getByRole('button', { name: 'Sí, borrar' }).click();
-  await expect(page.getByText('Comentario borrado.')).toBeVisible();
+  await expect(page.getByText('Nota borrada.')).toBeVisible();
   await expect(page.locator('#com-lista li')).toHaveCount(0);
 });
 
@@ -435,14 +435,14 @@ test('con letra muy grande el nombre de la receta y Cerrar se ven enteros', asyn
   await expect(page.locator('#ver-cerrar')).toBeInViewport({ ratio: 1 });
 });
 
-test('en tablet la barra de la receta va arriba y el nombre junto a su icono', async ({ page }) => {
+test('en tablet la barra de la receta va arriba y su texto junto al icono', async ({ page }) => {
   await invitar(page);
   await subir(page, 'Alubias');
   for (const [width, height] of [[768, 1024], [820, 1180], [1024, 768], [1180, 820]]) {
     await page.setViewportSize({ width, height });
     for (const cocinando of [false, true]) {
       if (cocinando) await page.getByRole('button', { name: 'Empezar a cocinar' }).click();
-      const [icono, nombre] = await Promise.all(['#ver-icono', '#ver-titulo'].map((x) => page.locator(x).boundingBox()));
+      const [icono, nombre] = await Promise.all(['#ver-icono', cocinando ? '#ver-nombre' : '#ver-capitulo'].map((x) => page.locator(x).boundingBox()));
       expect(icono.y).toBeLessThan(20);
       expect(nombre.x - (icono.x + icono.width)).toBeLessThan(20);
       if (cocinando) await expect(page.locator('#ver-cerrar')).toBeHidden(); // solo "Terminar"
@@ -613,6 +613,44 @@ test('la historia corta va en letra de cuaderno y la larga, en la normal', async
     await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
     await page.waitForFunction(() => !history.state);
   }
+});
+
+test('el nombre va en la página y, al cocinar, en la barra', async ({ page }) => {
+  guardada();
+  await invitar(page);
+  await page.locator('#lista button').click();
+  await expect(page.locator('#ver-titulo')).toHaveText('Patatas a la riojana');
+  await expect(page.locator('.titulo')).toContainText('De Abuela');
+  await expect(page.locator('#ver-capitulo')).toHaveText('Platos de cuchara');
+  await expect(page.locator('#ver-nombre')).toBeHidden();
+  await page.getByRole('button', { name: 'Empezar a cocinar' }).click();
+  await expect(page.locator('#ver-titulo')).toBeHidden();
+  await expect(page.locator('#ver-capitulo')).toBeHidden();
+  await expect(page.locator('#ver-nombre')).toBeInViewport({ ratio: 1 });
+});
+
+test('la página se gasta con las notas de la familia', async ({ page }) => {
+  guardada();
+  const anotar = (n, texto = '¡La he hecho!') => google.pedir('comentar', { id: `c123456${n}`, receta: 'r1234567', quien: 'Lucía', texto, fotos: [] });
+  await invitar(page);
+  await page.locator('#lista button').click();
+  const ver = page.locator('#ver');
+  const mancha = () => page.locator('#ver-com').evaluate((e) => getComputedStyle(e, '::before').content !== 'none');
+  await expect(ver).toHaveAttribute('data-uso', '0');
+  expect(await mancha()).toBe(false);
+  await page.getByRole('button', { name: 'La he hecho' }).click();
+  await page.getByRole('button', { name: 'Enviar nota' }).click();
+  await expect(ver).toHaveAttribute('data-uso', '1'); // al momento, sin recargar
+  expect(await mancha()).toBe(true);
+  [1, 2, 3, 4].forEach((n) => anotar(n));
+  anotar(5, 'Una nota muy larga. '.repeat(30));
+  await page.reload();
+  await expect(ver).toHaveAttribute('data-uso', '3');
+  const notas = page.locator('#com-lista .dicho');
+  await expect(notas).toHaveCount(6);
+  await expect(notas.first()).toHaveCSS('font-family', /Playwrite/);
+  await expect(notas.last()).toHaveCSS('font-family', /^"Alegreya Sans"/);
+  expect(await ver.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true); // ni manchas ni papeles torcidos ensanchan la página
 });
 
 test('al refrescar, filtrar o marcar favorita las fotos no parpadean', async ({ page }) => {
