@@ -17,6 +17,7 @@ import { verFoto } from './visor.js';
 
 const TIRA_DESDE = 4; // con menos fotos basta con pasar el dedo
 const FOTOS_AL_COMPARTIR = 5;
+const A_MANO = 280; // una historia más larga cansa en letra de cuaderno
 let actual = null;
 let marcas = { hechas: [], veces: 1 };
 let alturas = {}; // por dónde iba cada lista al cocinar
@@ -93,6 +94,7 @@ function ponerFotos(r) {
     return b;
   };
   $('ver-galeria').hidden = !r.fotos.length;
+  $('ver-lamina').hidden = Boolean(r.fotos.length);
   $('ver-fotos').replaceChildren(...r.fotos.map((f, i) =>
     boton(f, i, { alt: `Foto ${i + 1} de ${r.titulo}` }, () => verFoto(r.fotos, i, r.titulo))));
   const tira = r.fotos.length >= TIRA_DESDE ? r.fotos : [];
@@ -114,13 +116,17 @@ export function abrirReceta(id, mensaje = '') {
   cocinar(false);
   marcas = marcasDe(id);
   const ico = TIPOS[r.cat] ?? 'tipo-otra';
-  $('ver-icono').replaceChildren(icono(ico));
-  $('ver-tipo').replaceChildren(icono(ico), r.cat || 'Otras');
+  for (const [donde, clase] of [['ver-icono', 'sello '], ['ver-tipo-icono', ''], ['ver-lamina', 'lamina marco ']]) {
+    $(donde).className = `${clase}azulejo ${ico}`;
+    $(donde).replaceChildren(icono(ico));
+  }
+  $('ver-tipo').textContent = r.cat || 'Otras';
   $('ver-titulo').textContent = r.titulo;
   $('ver-quien').textContent = r.quien ? `Receta de ${r.quien}` : '';
   ponerFotos(r);
   $('ver-historia').hidden = !r.hist;
   $('ver-historia').querySelector('p').textContent = r.hist;
+  $('ver-historia').classList.toggle('a-mano', r.hist.length <= A_MANO);
 
   const ing = lineas(r.ing);
   $('ver-ing').hidden = $('ir-ing').hidden = !ing.length;

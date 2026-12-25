@@ -21,7 +21,8 @@ Cada cambio en `main` pasa las pruebas y se publica solo en unos minutos (pesta�
 - Textos y estructura: `index.html`
 - Colores, letra y tamaños: `css/estilos.css` (los colores están arriba, en `:root`)
 - Tipos de receta: `js/config.js`
-- Iconos: `img/iconos.svg`
+- Iconos: `img/iconos.svg`. Los de los tipos de receta son grabados a una tinta; el color de su azulejo está en `css/estilos.css` (`.tipo-…`)
+- Papel, tela, parra y adornos: los demás archivos de `img/`
 
 No hay compilación: son HTML, CSS y módulos de JavaScript tal cual.
 
@@ -57,4 +58,4 @@ Las pruebas ejecutan `google/Code.js` sobre un Google simulado en memoria (`test
 
 ## Créditos
 
-Letras [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) y, en los títulos, [Alegreya](https://github.com/huertatipografica/Alegreya), con licencia OFL (`fonts/LICENSE.txt`).
+Letra de cuaderno: [Playwrite España](https://github.com/TypeTogether/Playwrite), la cursiva de la escuela. Letras [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) y, en los títulos, [Alegreya](https://github.com/huertatipografica/Alegreya), con licencia OFL (`fonts/LICENSE.txt`).
