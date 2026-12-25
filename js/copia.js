@@ -30,7 +30,7 @@ async function libro() {
       }
     }
     const de = [r.quien && `De ${r.quien}`, r.cat].filter(Boolean).join(', ');
-    cuerpo += `<article><h2>${escapar(r.titulo)}</h2><p>${escapar(de)}</p>${imagenes}${r.hist ? `<p class="h">${escapar(r.hist)}</p>` : ''}${seccion('Ingredientes', 'ul', lineas(r.ing))}${seccion('Cómo se hace', 'ol', lineas(r.pas).map(sinNumero))}${seccion('Comentarios', 'ul', comentariosEnTexto(r))}</article>`;
+    cuerpo += `<article><h2>${escapar(r.titulo)}</h2><p>${escapar(de)}</p>${imagenes}${r.hist ? `<p class="h">${escapar(r.hist)}</p>` : ''}${seccion('Ingredientes', 'ul', lineas(r.ing))}${seccion('Cómo se hace', 'ol', lineas(r.pas).map(sinNumero))}${seccion('Notas de la familia', 'ul', comentariosEnTexto(r))}</article>`;
   }
   $('copia-libro').disabled = false;
   descargar(`Recetario de la familia ${fechaLocal()}.html`,

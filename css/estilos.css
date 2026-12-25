@@ -12,7 +12,7 @@
 
 :root {
   color-scheme: only light;
-  --fondo: #fbf4e4; /* el de img/papel.png e img/borde.svg */
+  --fondo: #fbf4e4; /* el de img/papel.png */
   --papel: #fffdf8;
   --tinta: #33150f;
   --suave: #74503f;
@@ -22,6 +22,7 @@
   --ocre: #f0c878;
   --hoja: #4f6b2a; /* contraste 5,8 sobre el fondo */
   --crema: #f5e6c9;
+  --boli: #3c2a5e; /* las notas de la familia */
   --linea: #e2cfb0; /* separadores */
   --borde: #94735c; /* botones y campos: contraste 4,3 */
   --foco: #1f5fbf;
@@ -192,30 +193,29 @@ dialog::backdrop { background: #2b0b08b8; }
 .columnas:not(:has(> :not([hidden]))) { display: none; }
 #ver .barra { justify-content: flex-start; padding-left: 1rem; }
 #ver-cerrar { margin-left: auto; }
-/* Bloque normal: con -webkit-box, Safari no lo estira y el nombre acaba en el centro. */
-.barra h2 { flex: 1 1 6rem; max-height: 3.4em; overflow: hidden; font-size: clamp(1.4rem, 5.6vw, 1.9rem); text-align: start; text-wrap: wrap; }
+/* Bloque normal: con -webkit-box, Safari no lo estira y el texto acaba en el centro. */
+#ver .barra b { flex: 1 1 6rem; max-height: 3.6em; overflow: hidden; overflow-wrap: break-word; }
+#ver:not(.cocinando) #ver-nombre { display: none; }
+.titulo { display: grid; justify-items: center; text-align: center; }
+.titulo::after { content: ""; width: 100%; height: 36px; margin-top: .3rem; background: url("../img/adorno.svg") center / 216px 36px no-repeat; }
+.titulo h2 { max-width: 100%; color: var(--vino); font-size: min(clamp(2.3rem, 10.5vw, 3.2rem), 15vw); line-height: 1.02; }
+.titulo .de { max-width: 100%; margin-top: .3rem; color: var(--pimenton); font-size: 1.4rem; }
 .barra button { flex: none; }
 .sello { width: 2.9rem; height: 2.9rem; box-shadow: 0 0 0 2px var(--ocre); }
-.datos { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; font-size: 1.25rem; }
-.datos .de { font-size: 1.4rem; }
-.datos .de:empty { display: none; }
-.etiqueta { display: inline-flex; align-items: center; gap: .45rem; font-size: 1.125rem; font-weight: 700; }
-.etiqueta .azulejo { width: 2.1rem; height: 2.1rem; }
-#ver-mensaje:not(:empty) { margin-bottom: .8rem; padding: .5rem .8rem; border-radius: 8px; background: var(--ocre); }
+#ver-mensaje:not(:empty) { justify-self: stretch; margin-bottom: 1rem; padding: .5rem .8rem; border-radius: 8px; background: var(--ocre); }
 .inicio, .ficha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; align-content: start; }
-.acciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-.acciones button { flex-direction: column; gap: .2rem; padding: .5rem .2rem; overflow-wrap: anywhere; }
+.acciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; padding-block: .4rem; border-block: 1px solid var(--linea); }
+.acciones button { flex-direction: column; border-color: transparent; background: none; color: var(--vino); gap: .2rem; padding: .5rem .2rem; overflow-wrap: anywhere; }
 #ver-lamina { display: none; } /* solo en pantallas anchas */
-.galeria { position: relative; margin: -1.25rem -1.25rem 0; }
-/* La página, de papel de barba, asoma por encima de la foto. */
-.galeria:has(> .tira[hidden])::after { content: ""; position: absolute; inset: auto 0 -1px; height: 16px; background: url("../img/borde.svg") 0 0 / 400px 16px repeat-x; pointer-events: none; }
-.fotos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+/* La foto, revelada y pegada a la página con cinta */
+.galeria { position: relative; margin: .3rem .3rem 0; }
+.fotos { border: solid var(--papel); border-width: .55rem .55rem 1.5rem; border-radius: 3px; box-shadow: var(--sombra); rotate: -.9deg; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .fotos button { flex: 0 0 100%; aspect-ratio: 4 / 3; max-height: 60vh; padding: 0; border: 0; border-radius: 0; background: var(--crema); scroll-snap-align: center; }
 .fotos img { width: 100%; height: 100%; object-fit: cover; }
 .fotos button:focus-visible { outline-offset: -5px; }
-.contador { position: absolute; right: .7rem; top: .7rem; padding: .1rem .7rem; border-radius: 99px; background: #2b0b08c8; color: #fff; font-weight: 700; }
+.contador { position: absolute; right: 1.2rem; top: 1.2rem; padding: .1rem .7rem; border-radius: 99px; background: #2b0b08c8; color: #fff; font-weight: 700; }
 .contador:empty { display: none; }
-.tira { display: flex; gap: .4rem; padding: .5rem 1.25rem 0; overflow-x: auto; }
+.tira { display: flex; gap: .4rem; padding: .9rem 0 0; overflow-x: auto; }
 .tira button { flex: none; width: 4.5rem; height: 4.5rem; padding: 0; border: 3px solid transparent; border-radius: 8px; background: var(--crema); overflow: hidden; }
 .tira button[aria-current="true"] { border-color: var(--pimenton); }
 .tira img { width: 100%; height: 100%; object-fit: cover; }
@@ -244,7 +244,8 @@ dialog::backdrop { background: #2b0b08b8; }
 #ver:not(.cocinando) .pasos input { display: none; }
 /* Una nota guardada entre las páginas, sujeta con cinta */
 .historia { position: relative; padding: 1.7rem 1.3rem 1.3rem; background: var(--crema); box-shadow: var(--sombra); }
-.historia::before { content: ""; position: absolute; left: 50%; top: -.8rem; width: 7rem; height: 1.7rem; translate: -50%; rotate: -2deg; background: #e6c987c7; box-shadow: 0 1px 2px #33150f26; }
+.historia::before, .galeria::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -.8rem; width: 7rem; height: 1.7rem; translate: -50%; rotate: -2deg; background: #e6c987c7; box-shadow: 0 1px 2px #33150f26; pointer-events: none; }
+.galeria::before { rotate: 1.5deg; }
 .historia p { font-size: 1.25rem; white-space: pre-wrap; overflow-wrap: break-word; }
 .historia.a-mano p { --renglon: 2.5rem; color: var(--vino); font: 400 1.15rem/var(--renglon) var(--a-mano); background: repeating-linear-gradient(#0000 0 calc(var(--renglon) - 1px), #74503f40 0 var(--renglon)) 0 -.45rem; }
 .cambiar { padding-top: 1.4rem; border-top: 1px solid var(--linea); }
@@ -312,17 +313,29 @@ dialog::backdrop { background: #2b0b08b8; }
 
 /* Comentarios */
 .comentarios { padding-top: 3.4rem; background: url("../img/adorno.svg") center top / 240px 40px no-repeat; }
-#com-lista { list-style: none; }
-#com-lista li { display: grid; gap: 8px; padding-block: 14px; border-bottom: 1px solid var(--linea); }
-.firma b { color: var(--vino); font: 400 1.1rem/1.75 var(--a-mano); }
-.firma { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; }
-.discreto { margin-left: auto; padding-inline: 10px; border-color: transparent; background: none; color: var(--suave); font-weight: 400; text-decoration: underline; }
+/* Papelitos metidos entre las páginas */
+#com-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); align-items: start; gap: 1.1rem 1.4rem; list-style: none; }
+#com-lista:not(:empty) { padding-block: .4rem .6rem; }
+#com-lista li { display: grid; gap: 8px; margin-right: min(6%, 1.5rem); padding: .8rem 1rem .5rem; background: #fff6d8; box-shadow: var(--sombra); rotate: -.6deg; }
+#com-lista li:nth-child(even) { margin: 0 0 0 min(6%, 1.5rem); background: var(--crema); rotate: .7deg; }
+.dicho.a-mano { color: var(--boli); font: 400 1.1rem/1.95 var(--a-mano); }
+.firma b { color: var(--vino); font: 400 1.1rem/1.75 var(--a-mano); overflow-wrap: anywhere; }
+.firma { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; column-gap: 10px; }
+.discreto { margin: 0 auto 0 -10px; padding-inline: 10px; border-color: transparent; background: none; color: var(--suave); font-weight: 400; text-decoration: underline; }
 .dicho { font-size: 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .fotos-comentario { display: flex; flex-wrap: wrap; gap: 10px; }
-.fotos-comentario button { width: 7.5rem; padding: 0; border: 0; border-radius: 8px; background: var(--crema); overflow: hidden; }
+.fotos-comentario button { width: 7.5rem; padding: 0; border: .3rem solid var(--papel); border-radius: 3px; background: var(--crema); box-shadow: var(--sombra); overflow: hidden; }
 .fotos-comentario img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 #com-botones { margin-top: 14px; }
 #com-form { display: grid; gap: 16px; margin-top: 14px; padding: 18px; background: var(--crema); box-shadow: var(--sombra); }
+
+/* La página se gasta con el uso (js/comentarios.js). Las manchas van donde no hay texto y siempre por debajo. */
+.comentarios, #ver-pas, .cambiar { position: relative; isolation: isolate; }
+[data-uso="1"] .comentarios::before, [data-uso="2"] .comentarios::before, [data-uso="3"] :is(.comentarios, .cambiar)::before, :is([data-uso="2"], [data-uso="3"]) #ver-pas::before { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.comentarios::before { top: -.9rem; right: -1.25rem; width: 5.6rem; height: 9rem; background: url("../img/cerco.svg") 0 0 / 9rem no-repeat; }
+.cambiar::before { right: -1.25rem; bottom: -2.25rem; width: 5rem; height: 6.4rem; background: url("../img/cerco.svg") 0 0 / 8rem no-repeat; }
+#ver-pas::before { right: -1rem; top: -2.3rem; width: 6.5rem; height: 6.5rem; background: url("../img/gotas.svg") center / contain no-repeat; }
+[data-uso="3"] .dentro { background: linear-gradient(90deg, #a8763342, #a8763300 1.6rem calc(100% - 1.6rem), #a8763342); }
 
 /* Foto a pantalla completa */
 #visor { width: 100%; height: 100dvh; border-radius: 0; background: #2b0b08; color: #fff; overflow: hidden; }
@@ -357,20 +370,18 @@ dialog::backdrop { background: #2b0b08b8; }
   #ver { --foto: 34rem; }
   #ver:has(.galeria[hidden]) { --foto: 20rem; } /* sin fotos, su grabado */
   #ver-lamina { display: grid; width: auto; aspect-ratio: 1.12; margin: .4rem 0 0; rotate: -.7deg; }
-  .inicio { grid-template-columns: var(--foto) minmax(0, 1fr); gap: 2rem; }
+  .inicio { grid-template-columns: var(--foto) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 1.4rem 2rem; }
+  .titulo { grid-area: 1 / 2; }
+  .titulo h2 { font-size: 2.7rem; }
+  .galeria, #ver-lamina { grid-area: 1 / 1 / span 2; align-self: start; }
+  .ficha { grid-area: 2 / 2; }
   /* Una historia corta va junto a la foto, bajo los botones. */
-  #ver:not(.cocinando) .dentro:has(> .a-mano:not([hidden])) { grid-template-columns: var(--foto) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 2rem;
+  #ver:not(.cocinando) .dentro:has(> .a-mano:not([hidden])) { grid-template-columns: var(--foto) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 2rem;
     > * { grid-column: 1 / -1; }
     > .inicio { display: contents; }
-    .galeria, #ver-lamina { grid-area: 1 / 1 / span 2; align-self: start; }
-    .ficha { grid-area: 1 / 2; }
-    > .historia { grid-area: 2 / 2; align-self: start; margin-top: .8rem; }
+    .galeria, #ver-lamina { grid-row-end: span 3; }
+    > .historia { grid-area: 3 / 2; align-self: start; margin-top: .8rem; }
   }
-  .galeria { margin: .4rem 0 0; }
-  .galeria:has(> .tira[hidden])::after { display: none; }
-  .fotos { border: .6rem solid var(--papel); border-radius: 3px; box-shadow: var(--sombra); }
-  .contador { top: 1.2rem; right: 1.2rem; }
-  .tira { padding-inline: 0; }
   .fotos button { max-height: none; }
   #ver { height: 100dvh; }
   #ver.cocinando { width: 760px; }

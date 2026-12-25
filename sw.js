@@ -6,7 +6,7 @@ const DEPOSITO = 'recetario-pagina';
 const ADORNOS = /\/(fonts\/|img\/(?!iconos\.svg))/; // los iconos no: van con la página que los usa
 const PAGINA = [
   './', 'css/estilos.css', 'manifest.webmanifest', 'img/iconos.svg', 'img/icono.svg',
-  'img/papel.png', 'img/tela.png', 'img/parra.svg', 'img/adorno.svg', 'img/borde.svg',
+  'img/papel.png', 'img/tela.png', 'img/parra.svg', 'img/adorno.svg', 'img/cerco.svg', 'img/gotas.svg',
   'fonts/alegreya-sans-latin-400-normal.woff2', 'fonts/alegreya-sans-latin-700-normal.woff2', 'fonts/alegreya-latin-800-normal.woff2', 'fonts/playwrite-es-latin-400-normal.woff2',
   ...['app', 'api', 'avisos', 'borradores', 'cantidades', 'capas', 'comentarios', 'config', 'copia', 'dictado', 'dom', 'estado', 'formulario', 'fotos', 'inicio', 'lista', 'marcas', 'pantalla', 'papel', 'receta', 'selector', 'teclado', 'texto', 'visor'].map((m) => `js/${m}.js`),
 ];

@@ -22,7 +22,7 @@ Cada cambio en `main` pasa las pruebas y se publica solo en unos minutos (pesta�
 - Colores, letra y tamaños: `css/estilos.css` (los colores están arriba, en `:root`)
 - Tipos de receta: `js/config.js`
 - Iconos: `img/iconos.svg`. Los de los tipos de receta son grabados a una tinta; el color de su azulejo está en `css/estilos.css` (`.tipo-…`)
-- Papel, tela, parra y adornos: los demás archivos de `img/`
+- Papel, tela, parra, adornos y manchas: los demás archivos de `img/`. Las manchas aparecen con las notas de la familia: 1, un cerco de vino; 3, gotas; 6, bordes tostados (`js/comentarios.js`)
 
 No hay compilación: son HTML, CSS y módulos de JavaScript tal cual.
 

@@ -28,7 +28,7 @@ function tarjeta(r) {
   const boton = crear('button', { type: 'button' }, marco,
     crear('h3', { textContent: r.titulo }),
     crear('span', { className: r.quien ? 'de' : 'suave' }, r.quien ? `De ${r.quien}` : r.cat),
-    n ? crear('span', { className: 'suave cuantos' }, icono('bocadillo'), n === 1 ? '1 comentario' : `${n} comentarios`) : null);
+    n ? crear('span', { className: 'suave cuantos' }, icono('bocadillo'), n === 1 ? '1 nota' : `${n} notas`) : null);
   if (favorita) marco.append(crear('span', { className: 'corazon', role: 'img', ariaLabel: 'Favorita' }, icono('corazon')));
   boton.dataset.id = r.id;
   return { li: crear('li', {}, boton), aspecto, foto, img };

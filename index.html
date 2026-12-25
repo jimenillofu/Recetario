@@ -132,10 +132,15 @@
 </dialog>
 
 <dialog id="ver" aria-labelledby="ver-titulo">
-  <div class="barra"><span id="ver-icono" class="sello azulejo"></span><h2 id="ver-titulo"></h2>
+  <div class="barra"><span id="ver-icono" class="sello azulejo"></span><b id="ver-capitulo" class="no-cocina"></b><b id="ver-nombre"></b>
     <button type="button" id="ver-cerrar"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#x"/></svg>Cerrar</button></div>
   <article class="dentro" id="ver-articulo">
     <div class="inicio no-cocina">
+    <div class="titulo">
+      <p id="ver-mensaje" role="status"></p>
+      <h2 id="ver-titulo"></h2>
+      <p id="ver-quien" class="de"></p>
+    </div>
     <div id="ver-galeria" class="galeria">
       <div class="fotos" id="ver-fotos" role="group" aria-label="Fotos de la receta"></div>
       <span id="ver-cuenta" class="contador"></span>
@@ -143,10 +148,6 @@
     </div>
     <span id="ver-lamina"></span>
     <div class="ficha">
-    <div class="cabecera">
-      <p id="ver-mensaje" role="status"></p>
-      <p class="datos"><span id="ver-quien" class="de"></span><span class="etiqueta"><span id="ver-tipo-icono" class="azulejo"></span><span id="ver-tipo"></span></span></p>
-    </div>
     <div class="acciones">
       <button type="button" id="favorita" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#corazon"/></svg>Favorita</button>
       <button type="button" id="compartir"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#compartir"/></svg>Compartir</button>
@@ -173,21 +174,21 @@
     </div>
     <section id="ver-historia" class="historia no-cocina"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#libro"/></svg>Su historia</h3><p></p></section>
     <section id="ver-com" class="comentarios no-cocina" hidden>
-      <h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#bocadillo"/></svg>Comentarios</h3>
+      <h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#bocadillo"/></svg>Notas de la familia</h3>
       <p id="com-vacio" class="suave">¿La has cocinado? Cuenta cómo te ha salido.</p>
       <ul id="com-lista"></ul>
       <p id="com-estado" role="status"></p>
       <div class="fila" id="com-botones">
         <button type="button" id="com-hecha"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#ok"/></svg>La he hecho</button>
-        <button type="button" id="com-nuevo">Escribir un comentario</button>
+        <button type="button" id="com-nuevo">Escribir una nota</button>
       </div>
       <form id="com-form" novalidate hidden>
-        <label>Tu comentario<textarea id="com-texto" rows="3" maxlength="2000"></textarea></label>
+        <label>Tu nota<textarea id="com-texto" rows="3" maxlength="2000"></textarea></label>
         <label>Tu nombre<input id="com-quien" enterkeyhint="done" maxlength="60" list="nombres" autocomplete="off"></label>
-        <div id="com-fotos" role="group" aria-label="Fotos del comentario"></div>
+        <div id="com-fotos" role="group" aria-label="Fotos de la nota"></div>
         <p id="com-error" class="error" role="alert"></p>
         <div class="fila">
-          <button type="submit" class="principal" id="com-enviar">Enviar comentario</button>
+          <button type="submit" class="principal" id="com-enviar">Enviar nota</button>
           <button type="button" id="com-cancelar">Cancelar</button>
         </div>
       </form>
