@@ -29,4 +29,6 @@
 <symbol id="tipo-otra" viewBox="0 0 48 48"><path fill="#b0712f" d="M11 6h26q8 18 0 36H11Q3 24 11 6z"/><path fill="#8d551d" d="M30 6h7q8 18 0 36h-7q6-18 0-36z"/><path stroke="#8d551d" stroke-width="1.6" d="M18 6q-4 18 0 36M24 6v36" fill="none"/><path fill="#5b4238" d="M9 11h30l1 4H8zM8 33h32l-1 4H9z"/><circle cx="21" cy="24" r="3" fill="#7a1236"/></symbol>
 <symbol id="compartir" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.700 10.700l6.600-4.200M8.700 13.300l6.600 4.200"/></symbol>
 <symbol id="llama" viewBox="0 0 24 24"><path d="M12 21c-4 0-7-3-7-7 0-3 2-5 3-7 1 1 1.500 2 1.500 3C11 8 12 5 11 2c4 2 8 6 8 11 0 5-3 8-7 8z"/></symbol>
+<symbol id="reloj" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></symbol>
+<symbol id="impresora" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7z"/></symbol>
 </svg>

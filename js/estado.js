@@ -33,7 +33,7 @@ export async function olvidar() {
   Object.assign(estado, { clave: '', recetas: [], portada: '' });
   try {
     localStorage.removeItem(LUGAR);
-    localStorage.removeItem('recetario-borradores');
+    for (const x of ['borradores', 'marcas', 'avisos']) localStorage.removeItem(`recetario-${x}`);
     await caches.delete('recetario-fotos');
   } catch {
     // Nada que borrar.

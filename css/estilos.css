@@ -1,9 +1,10 @@
 /* Recetario de la familia
-   Pimentón para lo que se pulsa, vino para barras y nombres, ocre para lo elegido. Siempre en claro. */
+   Pimentón para lo que se pulsa, vino para barras y nombres, ocre para lo elegido,
+   verde hoja para lo hecho y los avisos. Siempre en claro. */
 
 @font-face { font-family: "Alegreya Sans"; font-weight: 400; font-display: swap; src: url("../fonts/alegreya-sans-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url("../fonts/alegreya-sans-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Alegreya Sans"; font-weight: 800; font-display: swap; src: url("../fonts/alegreya-sans-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya"; font-weight: 800; font-display: swap; src: url("../fonts/alegreya-latin-800-normal.woff2") format("woff2"); }
 
 :root {
   color-scheme: only light;
@@ -15,6 +16,7 @@
   --pimenton-oscuro: #8f2114;
   --vino: #6d1031;
   --ocre: #f0c878;
+  --hoja: #4f6b2a; /* contraste 5,8 sobre el fondo */
   --crema: #f9ebd3;
   --linea: #e8d6bf; /* separadores */
   --borde: #94735c; /* botones y campos: contraste 4,3 */
@@ -27,7 +29,7 @@
 [hidden] { display: none !important; }
 
 body { margin: 0; background: var(--fondo); color: var(--tinta); font: 1.125rem/1.5 "Alegreya Sans", Candara, "Trebuchet MS", sans-serif; font-variant-numeric: lining-nums; overflow-x: clip; }
-h1, h2, h3 { margin: 0; font-weight: 800; line-height: 1.12; overflow-wrap: break-word; text-wrap: balance; }
+h1, h2, h3 { margin: 0; font-family: "Alegreya", Georgia, serif; font-weight: 800; line-height: 1.12; overflow-wrap: break-word; text-wrap: balance; }
 p { margin: 0; }
 ul, ol { margin: 0; padding: 0; }
 img { display: block; max-width: 100%; }
@@ -118,8 +120,10 @@ main { padding-block: 1rem 7.5rem; }
 .vacio { display: grid; justify-items: start; gap: .8rem; max-width: 60ch; padding-block: 1rem 1.5rem; font-size: 1.25rem; }
 .vacio h2 { font-size: 2rem; }
 #mas-opciones { margin-top: 2.5rem; text-align: start; }
-.abajo { position: fixed; inset: auto 0 0; z-index: 2; display: flex; justify-content: center; padding: 1.4rem var(--lado) max(.8rem, env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--fondo) 65%, #fffaf200); pointer-events: none; }
-.abajo button { width: min(100%, 26rem); pointer-events: auto; box-shadow: 0 4px 14px #33150f40; }
+.abajo { position: fixed; inset: auto 0 0; z-index: 2; display: grid; justify-items: center; gap: .6rem; padding: 1.4rem var(--lado) max(.8rem, env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--fondo) 65%, #fffaf200); pointer-events: none; }
+.abajo .avisos { width: min(100%, 26rem); border-radius: var(--radio); overflow: hidden; pointer-events: auto; }
+body:has(.abajo .avisos:not([hidden])) main { padding-bottom: 13rem; }
+#nueva { width: min(100%, 26rem); pointer-events: auto; box-shadow: 0 4px 14px #33150f40; }
 
 /* Ventanas */
 dialog { width: min(760px, 100%); max-width: 100%; max-height: 100dvh; margin: auto; padding: 0; border: 0; border-radius: 16px; background: var(--fondo); color: var(--tinta); overflow: auto; overscroll-behavior: contain; scroll-padding-block: 80px; }
@@ -148,6 +152,9 @@ dialog::backdrop { background: #2b0b08b8; }
 .etiqueta { display: inline-flex; align-items: center; gap: .45rem; padding: .2rem .8rem .2rem .5rem; border-radius: 99px; background: var(--crema); font-size: 1.125rem; font-weight: 700; }
 .etiqueta .ico { width: 1.8rem; height: 1.8rem; stroke: none; }
 #ver-mensaje:not(:empty) { margin-bottom: .8rem; padding: .5rem .8rem; border-radius: 8px; background: var(--ocre); }
+.inicio, .ficha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; align-content: start; }
+.acciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.acciones button { flex-direction: column; gap: .2rem; padding: .5rem .2rem; overflow-wrap: anywhere; }
 .galeria { position: relative; margin: -1.25rem -1.25rem 0; }
 .fotos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .fotos button { flex: 0 0 100%; aspect-ratio: 4 / 3; max-height: 60vh; padding: 0; border: 0; border-radius: 0; background: var(--crema); scroll-snap-align: center; }
@@ -163,11 +170,17 @@ dialog::backdrop { background: #2b0b08b8; }
 #favorita[aria-pressed="true"] .ico { fill: var(--pimenton); stroke: var(--pimenton); }
 .ingredientes, .pasos { list-style: none; }
 .ingredientes label, .pasos label { display: flex; align-items: start; gap: .75rem; padding: .55rem 0; border-bottom: 1px solid var(--linea); font-weight: 400; font-size: 1.3125rem; line-height: 1.4; cursor: pointer; }
-.ingredientes input, .pasos input { width: 1.5rem; height: 1.5rem; flex: none; margin: .15rem 0; accent-color: var(--vino); }
+.ingredientes input, .pasos input { width: 1.5rem; height: 1.5rem; flex: none; margin: .15rem 0; accent-color: var(--hoja); }
 .ingredientes :checked + span, .cocinando .pasos :checked + span { color: var(--suave); text-decoration: line-through; }
+.cantidades { display: flex; gap: .5rem; margin-bottom: .4rem; }
+.cantidades button { flex: 1; max-width: 8rem; padding-inline: .4rem; }
+.cantidades button[aria-pressed="true"] { border-color: var(--vino); background: var(--ocre); }
+.veces { margin-block: .3rem; color: var(--vino); font-weight: 700; }
+.compra { display: grid; justify-items: start; gap: .6rem; margin-top: 1rem; }
+.compra .ico, #com-hecha .ico { color: var(--hoja); }
 .pasos { counter-reset: paso; }
 .pasos li { counter-increment: paso; }
-.pasos label::before { content: counter(paso); flex: none; min-width: 1.5rem; color: var(--pimenton); font-weight: 800; }
+.pasos label::before { content: counter(paso); flex: none; min-width: 1.5rem; color: var(--pimenton); font-weight: 700; }
 #ver:not(.cocinando) .pasos label { cursor: auto; }
 #ver:not(.cocinando) .pasos input { display: none; }
 .historia p { padding: 1rem; border-radius: var(--radio); background: var(--crema); font-size: 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -176,6 +189,7 @@ dialog::backdrop { background: #2b0b08b8; }
 .seguro { display: grid; gap: 10px; margin-top: 1rem; }
 
 /* Cocinando: solo ingredientes y pasos, en grande */
+.cocinando #ver-cerrar, #ver:not(.cocinando) .avisar-fila, .pasos li:has(:checked) .avisar-fila { display: none; } /* cocinando se sale con "Terminar" */
 .cocinando .no-cocina, .cocinando[data-lista="pas"] #ver-ing, .cocinando[data-lista="ing"] #ver-pas { display: none; }
 #ver:not(.cocinando) #a-pasos { display: none; }
 #ver.cocinando[open] { display: flex; flex-direction: column; }
@@ -185,11 +199,24 @@ dialog::backdrop { background: #2b0b08b8; }
 .cocinando .pasos input { position: absolute; opacity: 0; }
 .cocinando .pasos label { position: relative; padding-block: 1rem; }
 .cocinando .pasos label::before { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 2px solid var(--pimenton); border-radius: 50%; font-size: 1.4rem; }
-.cocinando .pasos label:has(:checked)::before { content: "✓" / ""; border-color: var(--vino); background: var(--vino); color: #fff; }
+.cocinando .pasos label:has(:checked)::before { content: "✓" / ""; border-color: var(--hoja); background: var(--hoja); color: #fff; }
 .cocinando .pasos label:has(:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
 .cocinando .ingredientes label, .cocinando .pasos label { min-height: 4rem; align-items: center; font-size: 1.75rem; line-height: 1.35; }
 .cocinando .ingredientes input { width: 2.1rem; height: 2.1rem; }
-.cocina-barra { position: sticky; bottom: 0; display: flex; gap: .5rem; padding: .6rem .8rem max(.6rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); background: var(--fondo); }
+.cocinando .pasos li:has(.avisar) { padding-bottom: 1rem; border-bottom: 1px solid var(--linea); }
+.cocinando .pasos li:has(.avisar) label { padding-bottom: .6rem; border: 0; }
+.avisar-fila { padding-left: 3.35rem; }
+.avisar, .avisar:hover { border-color: var(--hoja); color: var(--hoja); font-size: 1.25rem; }
+.pie { position: sticky; bottom: 0; z-index: 2; }
+.avisos { list-style: none; }
+.avisos li { display: flex; align-items: center; gap: .6rem; padding: .4rem .8rem; background: var(--hoja); color: #fff; font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
+.avisos li + li { border-top: 1px solid #fff6; }
+.avisos span { flex: 1; }
+.avisos b { font-size: 1.5rem; }
+.avisos button { border-color: #ffffffb0; background: none; color: #fff; }
+.avisos .cumplido { background: var(--ocre); color: var(--tinta); font-size: 1.35rem; }
+.avisos .cumplido button { border-color: var(--tinta); background: var(--papel); color: var(--tinta); }
+.cocina-barra { display: flex; gap: .5rem; padding: .6rem .8rem max(.6rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); background: var(--fondo); }
 .cocina-barra button[aria-pressed="true"] { border-color: var(--vino); background: var(--ocre); }
 .cocina-barra button { flex: 1 1 auto; min-height: 3.5rem; padding-inline: .5rem; }
 
@@ -260,20 +287,37 @@ dialog::backdrop { background: #2b0b08b8; }
 }
 @media (min-width: 1000px) {
   #ver { width: 1040px; }
-  .fotos button { aspect-ratio: auto; height: 360px; }
+  /* La foto entera, al lado de los datos, en vez de una franja recortada. */
+  .inicio:not(:has(> .galeria[hidden])) { grid-template-columns: 34rem minmax(0, 1fr); gap: 2rem; }
+  .galeria { margin-right: 0; }
+  .fotos button { max-height: none; }
   #ver { height: 100dvh; }
   #ver.cocinando { width: 760px; }
   #ver:not(.cocinando) .columnas.doble { grid-template-columns: 340px minmax(0, 1fr); column-gap: 2.5rem; }
-  #cocinar { justify-self: start; padding-inline: 2rem; }
+  .inicio > .galeria[hidden] + .ficha { max-width: 28rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .portada img, .marco img { animation: aparecer .4s ease-out; }
   img[data-foto]:not([src]), .pendiente .hueco { animation: esperar 1.4s ease-in-out infinite; }
   @keyframes esperar { 50% { background: var(--linea); } }
-  .escuchando .ico { animation: latir 1.2s ease-in-out infinite; }
+  .escuchando .ico, .cumplido .ico { animation: latir 1.2s ease-in-out infinite; }
   @keyframes latir { 50% { opacity: .35; } }
   @keyframes aparecer { from { opacity: 0; } }
 }
+
+/* En papel: la receta abierta, sin botones (js/papel.js). Las ventanas no se reparten bien entre hojas. */
+#papel { display: none; }
 @media print {
-  .portada, .abajo, .barra, .fila, #cocinar, #contenido, #com-form, .cambiar, .discreto { display: none; }
+  @page { margin: 1.6cm; }
+  body { background: none; font-size: 13pt; }
+  .abajo, #filtros, #mas-opciones, #invitar { display: none; }
+  body:has(#papel > *) > :not(#papel) { display: none; }
+  #papel { display: block; }
+  #papel h1 { font-size: 28pt; }
+  #papel h2 { margin: 16pt 0 4pt; font-size: 17pt; break-after: avoid; }
+  #papel img { max-height: 8cm; margin-top: 12pt; break-inside: avoid; }
+  #papel.solo-fotos img { max-height: 23cm; }
+  #papel ul, #papel ol { padding-left: 1.4em; }
+  #papel li { padding-block: 2pt; break-inside: avoid; }
+  #papel .hist { white-space: pre-wrap; }
 }

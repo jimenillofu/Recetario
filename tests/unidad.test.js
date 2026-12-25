@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { enTiempo, minutosDe, multiplicar } from '../js/cantidades.js';
 import { comoTabla, comoTexto, escapar, filtrar, lineas, nombres, sinNumero, unirDictado } from '../js/texto.js';
 import { crearGoogle } from './google-falso.js';
 
@@ -135,4 +136,76 @@ test('muchas fotos: caben, conservan el orden y solo se comprueban las nuevas', 
   const pide = () => g.pedir('verFotos', { fotos: [{ foto: fotos[0], mini: true }] }).datos;
   assert.deepEqual(pide(), pide()); // la segunda sale de la memoria de Google
   assert.equal(g.pedir('verFotos', { fotos: [{ foto: fotos[0], mini: true }] }, 'mala').error, 'CLAVE');
+});
+
+test('cantidades: el doble y la mitad', () => {
+  const casos = [
+    ['1 kg de patatas', '2 kg de patatas', '½ kg de patatas'],
+    ['1 cebolla grande', '2 cebollas grandes', '½ cebolla grande'],
+    ['2 chorizos riojanos', '4 chorizos riojanos', '1 chorizo riojano'],
+    ['2 limones', '4 limones', '1 limón'],
+    ['2 nueces', '4 nueces', '1 nuez'],
+    ['2 dientes de ajo', '4 dientes de ajo', '1 diente de ajo'],
+    ['2 calabacines', '4 calabacines', '1 calabacín'],
+    ['2 tomates maduros', '4 tomates maduros', '1 tomate maduro'],
+    ['Media cebolla', '1 cebolla', '¼ cebolla'],
+    ['un limón', '2 limones', '½ limón'],
+    ['300 g de carne', '600 g de carne', '150 g de carne'],
+    ['125g de azúcar', '250g de azúcar', '63g de azúcar'],
+    ['1.000 g de harina', '2000 g de harina', '500 g de harina'],
+    ['1,5 l de caldo', '3 l de caldo', '¾ l de caldo'],
+    ['1 1/2 vasos de leche', '3 vasos de leche', '¾ vaso de leche'],
+    ['1 vaso y medio de leche', '3 vasos de leche', '¾ vaso de leche'],
+    ['1 kilo y medio', '3 kilos', '¾ kilo'],
+    ['1 y 1/2 cucharadas de sal', '3 cucharadas de sal', '¾ cucharada de sal'],
+    ['3 huevos', '6 huevos', '1 ½ huevos'],
+    ['2-3 dientes de ajo', '4-6 dientes de ajo', '1-1 ½ dientes de ajo'],
+    ['2 o 3 pimientos', '4 o 6 pimientos', '1 o 1 ½ pimientos'],
+    ['1 lata de 400 g', '2 latas de 400 g', '½ lata de 400 g'],
+    ['Harina: 500 g', 'Harina: 1000 g', 'Harina: 250 g'],
+    ['Aceite, medio litro', 'Aceite, 1 litro', 'Aceite, ¼ litro'],
+    ['Huevos: 4', 'Huevos: 8', 'Huevos: 2'],
+    ['unos 200 ml de vino', 'unos 400 ml de vino', 'unos 100 ml de vino'],
+    ['200 g de harina y 2 huevos', '400 g de harina y 4 huevos', '100 g de harina y 1 huevo'],
+    ['1 cebolla, 2 puerros y sal', '2 cebollas, 4 puerros y sal', '½ cebolla, 1 puerro y sal'],
+    ['1/4 de kilo de arroz', '½ de kilo de arroz', '0,13 de kilo de arroz'],
+  ];
+  for (const [uno, doble, mitad] of casos) {
+    assert.deepEqual(multiplicar(uno, 2), { texto: doble, cambia: true, duda: false });
+    assert.equal(multiplicar(uno, 0.5).texto, mitad);
+    assert.equal(multiplicar(uno, 1).texto, uno);
+  }
+  for (const igual of ['Sal', 'Aceite de oliva', 'una pizca de sal', 'Un chorrito de vinagre', 'Unas hojas de laurel']) {
+    assert.deepEqual(multiplicar(igual, 2), { texto: igual, cambia: false, duda: false });
+  }
+  for (const dudoso of ['Chocolate del 70 %', '1. Patatas', 'Lomos de bacalao de 200 g', 'Harina del 00']) {
+    assert.deepEqual(multiplicar(dudoso, 2), { texto: dudoso, cambia: false, duda: true });
+  }
+});
+
+test('tiempos que se nombran en los pasos', () => {
+  const casos = {
+    'Cubrir de agua y cocer 35 minutos a fuego suave.': [35],
+    'Hornear 10-15 minutos': [10],
+    'Hornear de 10 a 15 min.': [10],
+    'Unos 5 o 6 minutos': [5],
+    'Cocer 2 horas': [120],
+    'Cocer una hora y media': [90],
+    'Hora y media a fuego lento': [90],
+    'Cocer 1 h 30 min': [90],
+    '1 hora y 15 minutos': [75],
+    'Media hora': [30],
+    'Tres cuartos de hora': [45],
+    'Un cuarto de hora': [15],
+    'Esperar treinta y cinco minutos': [35],
+    'Freír 3 minutos, dar la vuelta y 2 minutos más': [3, 2],
+    '1,5 horas': [90],
+    'Remover cada 5 minutos': [],
+    'Desalar 48 horas': [],
+    'Es hora de servir': [],
+    'Horno a 180 grados': [],
+    'Añadir 2 huevos': [],
+  };
+  for (const [paso, minutos] of Object.entries(casos)) assert.deepEqual(minutosDe(paso), minutos, paso);
+  assert.deepEqual([1, 35, 60, 90, 75, 120].map(enTiempo), ['1 minuto', '35 minutos', '1 hora', '1 hora y media', '1 hora y 15 minutos', '2 horas']);
 });
