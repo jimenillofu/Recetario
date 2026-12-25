@@ -28,6 +28,11 @@ jobs:
         run: |
           mkdir publicar
           cp -r index.html manifest.webmanifest sw.js css js img fonts publicar/
+          # Los móviles guardan los dibujos aparte: si cambian, cambia su dirección y no se mezclan con los viejos.
+          version=$(sha1sum img/iconos.svg | cut -c1-8)
+          sed -i "s|img/iconos.svg#|img/iconos.svg?v=$version#|g" publicar/index.html publicar/js/dom.js
+          grep -q "iconos.svg?v=$version#" publicar/index.html
+          grep -q "iconos.svg?v=$version#" publicar/js/dom.js
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
