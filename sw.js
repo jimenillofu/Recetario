@@ -3,7 +3,8 @@
 const DEPOSITO = 'recetario-pagina';
 const PAGINA = [
   './', 'css/estilos.css', 'manifest.webmanifest', 'img/iconos.svg', 'img/icono.svg',
-  'fonts/alegreya-sans-latin-400-normal.woff2', 'fonts/alegreya-sans-latin-700-normal.woff2', 'fonts/alegreya-latin-800-normal.woff2',
+  'img/papel.png', 'img/tela.png', 'img/parra.svg', 'img/adorno.svg', 'img/borde.svg',
+  'fonts/alegreya-sans-latin-400-normal.woff2', 'fonts/alegreya-sans-latin-700-normal.woff2', 'fonts/alegreya-latin-800-normal.woff2', 'fonts/playwrite-es-latin-400-normal.woff2',
   ...['app', 'api', 'avisos', 'borradores', 'cantidades', 'capas', 'comentarios', 'config', 'copia', 'dictado', 'dom', 'estado', 'formulario', 'fotos', 'lista', 'marcas', 'pantalla', 'papel', 'receta', 'selector', 'teclado', 'texto', 'visor'].map((m) => `js/${m}.js`),
 ];
 

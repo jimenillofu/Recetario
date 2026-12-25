@@ -24,7 +24,11 @@ const leer = () => Object.fromEntries(CAMPOS.map((c) => [c, $(c).value.trim()]))
 const todo = () => ({ ...leer(), fotos: selector.fotos });
 const cual = () => id ?? 'nueva';
 
-const pintarTipo = () => $('cat-icono').replaceChildren(icono(TIPOS[$('cat').value] ?? 'tipo-todas'));
+const pintarTipo = () => {
+  const ico = TIPOS[$('cat').value] ?? 'tipo-todas';
+  $('cat-icono').className = `azulejo ${ico}`;
+  $('cat-icono').replaceChildren(icono(ico));
+};
 
 function poner(r) {
   for (const c of CAMPOS) $(c).value = r?.[c] ?? '';

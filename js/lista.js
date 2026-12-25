@@ -2,7 +2,7 @@
 import { BREVES, TIPOS } from './config.js';
 import { estado } from './estado.js';
 import { filtrar, nombres } from './texto.js';
-import { $, crear, icono } from './dom.js';
+import { $, azulejo, crear, icono } from './dom.js';
 import { imagen, urlDe } from './fotos.js';
 
 const FAVORITAS = 'favoritas';
@@ -16,10 +16,10 @@ function tarjeta(r) {
   const n = r.comentarios?.length ?? 0;
   const marco = r.fotos[0]
     ? crear('span', { className: 'marco' }, imagen(r.fotos[0], { mini: true }))
-    : crear('span', { className: 'marco sin-foto' }, icono(TIPOS[r.cat] ?? 'tipo-otra'));
+    : azulejo(TIPOS[r.cat] ?? 'tipo-otra', 'marco');
   const boton = crear('button', { type: 'button' }, marco,
     crear('h3', { textContent: r.titulo }),
-    crear('span', { className: 'de' }, r.quien ? `De ${r.quien}` : r.cat),
+    crear('span', { className: r.quien ? 'de' : 'suave' }, r.quien ? `De ${r.quien}` : r.cat),
     n ? crear('span', { className: 'suave cuantos' }, icono('bocadillo'), n === 1 ? '1 comentario' : `${n} comentarios`) : null);
   if (estado.favoritas.includes(r.id)) marco.append(crear('span', { className: 'corazon', role: 'img', ariaLabel: 'Favorita' }, icono('corazon')));
   boton.dataset.id = r.id;
@@ -87,7 +87,7 @@ export function quitarFiltros() {
 export function iniciarLista({ abrir }) {
   alAbrir = abrir;
   $('tipos').append(...[['', 'tipo-todas', 'Todas'], [FAVORITAS, 'corazon', 'Favoritas'], ...Object.entries(TIPOS).map(([t, i]) => [t, i, t])].map(([valor, ico, texto]) => {
-    const b = crear('button', { type: 'button', ariaLabel: texto }, icono(ico), crear('span', { textContent: BREVES[texto] ?? texto }));
+    const b = crear('button', { type: 'button', ariaLabel: texto }, azulejo(ico), crear('span', { textContent: BREVES[texto] ?? texto }));
     b.dataset.tipo = valor;
     return b;
   }));

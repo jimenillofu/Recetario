@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="img/icono-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/alegreya-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playwrite-es-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/estilos.css">
 <script type="module" src="js/app.js"></script>
 </head>
@@ -22,7 +23,7 @@
 <header class="portada" id="portada">
   <img id="portada-foto" alt="" hidden>
   <div class="ancho portada-texto">
-    <h1>Recetario de la familia</h1>
+    <h1>Recetario <span>de la familia</span></h1>
     <button type="button" id="invitar" hidden><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#quien"/></svg>Invitar</button>
   </div>
 </header>
@@ -30,7 +31,7 @@
 <main class="ancho" id="contenido" tabindex="-1">
   <noscript><p>Para ver las recetas hace falta JavaScript. Actívalo en tu navegador y recarga.</p></noscript>
 
-  <form id="puerta" class="puerta" hidden>
+  <form id="puerta" class="puerta tarjeta" hidden>
     <h2>Entrar</h2>
     <p>La clave está en el mensaje con el que te invitaron.</p>
     <label>Clave de la familia
@@ -53,6 +54,7 @@
       <p id="cuenta" class="suave" role="status"></p>
     </div>
     <div id="vacio" class="vacio" hidden>
+      <span class="azulejo tipo-cuchara lamina"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#tipo-cuchara"/></svg></span>
       <h2>La mesa está puesta</h2>
       <p>Todavía no hay recetas. Empieza con esa que todos piden en casa: con el nombre y una foto ya sirve.</p>
     </div>
@@ -61,6 +63,7 @@
       <button type="button" id="ver-todas">Ver todas las recetas</button>
     </div>
     <ul id="lista" class="lista"></ul>
+    <hr class="adorno">
     <button type="button" id="mas-opciones" class="enlace">Invitar, guardar una copia o cambiar la portada</button>
   </div>
   <p id="cargando" class="cargando" role="status">Abriendo el recetario…</p>
@@ -104,7 +107,7 @@
 </dialog>
 
 <dialog id="ver" aria-labelledby="ver-titulo">
-  <div class="barra"><span id="ver-icono" class="sello"></span><h2 id="ver-titulo"></h2>
+  <div class="barra"><span id="ver-icono" class="sello azulejo"></span><h2 id="ver-titulo"></h2>
     <button type="button" id="ver-cerrar"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#x"/></svg>Cerrar</button></div>
   <article class="dentro" id="ver-articulo">
     <div class="inicio no-cocina">
@@ -113,10 +116,11 @@
       <span id="ver-cuenta" class="contador"></span>
       <div class="tira" id="ver-tira" role="group" aria-label="Todas las fotos"></div>
     </div>
+    <span id="ver-lamina"></span>
     <div class="ficha">
     <div class="cabecera">
       <p id="ver-mensaje" role="status"></p>
-      <p class="datos"><span id="ver-quien" class="de"></span><span id="ver-tipo" class="etiqueta"></span></p>
+      <p class="datos"><span id="ver-quien" class="de"></span><span class="etiqueta"><span id="ver-tipo-icono" class="azulejo"></span><span id="ver-tipo"></span></span></p>
     </div>
     <div class="acciones">
       <button type="button" id="favorita" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#corazon"/></svg>Favorita</button>
@@ -127,7 +131,7 @@
     </div>
     </div>
     <div class="columnas" id="ver-columnas">
-      <section id="ver-ing"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#cesta"/></svg>Ingredientes</h3>
+      <section id="ver-ing" class="tarjeta"><h3><svg class="ico" aria-hidden="true"><use href="img/iconos.svg#cesta"/></svg>Ingredientes</h3>
         <div id="cantidades" class="cantidades no-cocina" role="group" aria-label="Cantidades">
           <button type="button" data-veces="0.5">Mitad</button>
           <button type="button" data-veces="1">Normal</button>
@@ -202,7 +206,7 @@
         <span id="titulo-error" class="error" role="alert"></span></label>
       <div class="dos">
         <label>¿De quién es?<input id="quien" enterkeyhint="done" maxlength="60" list="nombres" placeholder="Abuela, tía, papá…" autocomplete="off"></label>
-        <label>Tipo<span class="con-icono"><span id="cat-icono"></span><select id="cat"></select></span></label>
+        <label>Tipo<span class="con-icono"><span id="cat-icono" class="azulejo"></span><select id="cat"></select></span></label>
       </div>
       <datalist id="nombres"></datalist>
       <p class="separador">Si la receta ya se lee en la foto, puedes guardar así.</p>

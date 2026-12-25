@@ -590,3 +590,27 @@ test('en el móvil se ven varios tipos de receta sin deslizar, y se filtra por p
   await page.getByRole('button', { name: 'Todas' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('los grabados se dibujan y los archivos de imagen de los estilos existen', async ({ page }) => {
+  const rotos = [];
+  page.on('response', (r) => { if (r.status() >= 400) rotos.push(r.url()); });
+  guardada();
+  await invitar(page);
+  // Un error en iconos.svg deja todos los dibujos en blanco sin avisar.
+  await expect.poll(() => page.locator('#lista .azulejo .ico').evaluate((x) => x.getBBox().width)).toBeGreaterThan(0);
+  await page.locator('#lista button').click();
+  await expect.poll(() => page.locator('#ver-icono .ico').evaluate((x) => x.getBBox().width)).toBeGreaterThan(0);
+  expect(rotos).toEqual([]);
+});
+
+test('la historia corta va en letra de cuaderno y la larga, en la normal', async ({ page }) => {
+  guardada({ hist: 'La hacía los domingos.' });
+  guardada({ id: 'r7654321', titulo: 'Caparrones', hist: 'Una historia muy larga. '.repeat(30) });
+  await invitar(page);
+  for (const [nombre, letra] of [['Patatas a la riojana', /Playwrite/], ['Caparrones', /^"Alegreya Sans"/]]) {
+    await page.locator('#lista button', { hasText: nombre }).click();
+    await expect(page.locator('#ver-historia p')).toHaveCSS('font-family', letra);
+    await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await page.waitForFunction(() => !history.state);
+  }
+});

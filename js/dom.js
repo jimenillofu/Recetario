@@ -22,6 +22,9 @@ export function icono(nombre) {
   return svg;
 }
 
+/** El grabado de un tipo de receta sobre su color, como un azulejo. */
+export const azulejo = (tipo, clase = '') => crear('span', { className: `azulejo ${tipo} ${clase}`.trim() }, icono(tipo));
+
 let reloj;
 /** Mensaje breve en la parte de abajo. */
 export function nota(texto) {
